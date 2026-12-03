@@ -459,8 +459,8 @@
    <h2>グリッドワールド: 動的プログラミング法 デモ</h2>
    
    <div style="text-align:center;">
-     <button class="btn btn-warning" onclick="evaluatePolicy()" style="width:200px;height:50px;margin-bottom:5px;">方策評価(1スイープ)</button>
-     <button class="btn btn-warning" onclick="updatePolicy()" style="width:160px;height:50px;margin-bottom:5px;">方策更新</button>
+     <button class="btn btn-warning" onclick="evaluatePolicy()" style="width:200px;height:50px;margin-bottom:5px;">方針評価(1スイープ)</button>
+     <button class="btn btn-warning" onclick="updatePolicy()" style="width:160px;height:50px;margin-bottom:5px;">方針更新</button>
      <button class="btn btn-success" onclick="runValueIteration()" style="width:160px;height:50px;margin-bottom:5px;">価値反復の切り替え</button>
      <button class="btn btn-danger" onclick="resetAll()" style="width:120px;height:50px;margin-bottom:5px;">リセット</button>
   </div>
@@ -498,10 +498,10 @@ In other words, this is a deterministic, finite Markov Decision Process (MDP) an
 - **報酬** エージェントは 中央のマス （R 1.0を示すマス） にいるときに +1 の報酬を受け取ります。 いくつかの状態では -1 の報酬を受け取ります（R -1.0 と表示）。 報酬が +1.0 の状態が ゴール状態です。ゴールするとエージェントをスタート状態に戻してリセットします。
 
 この例は 決定論的有限マルコフ決定過程 (MDP) です。
-エージェントの目標は常に 将来の割引された報酬 を最大化する エージェントの方策 (矢印で示されている)を見つけることです。
-私のお気に入りの部分は 価値反復を収束させ、 セルの報酬を変更して、方策が調整されるのを見ることです。
+エージェントの目標は常に 将来の割引された報酬 を最大化する エージェントの方針 (矢印で示されている)を見つけることです。
+私のお気に入りの部分は 価値反復を収束させ、 セルの報酬を変更して、方針が調整されるのを見ることです。
 
-**インターフェース** セルの色（最初はすべて白）は 現在の方策で その状態の 価値（割引報酬）の現在の推定値を示しています。
+**インターフェース** セルの色（最初はすべて白）は 現在の方針で その状態の 価値（割引報酬）の現在の推定値を示しています。
 任意のセルを選択して **セルの報酬変更** スライダーを使って報酬を変更することができます。
 
 
@@ -512,62 +512,56 @@ In other words, this is a deterministic, finite Markov Decision Process (MDP) an
 
 興味のある方は **リチャード=スットン Richard Sutton** の 強化学習の教科書 （オンライン版は無料）の
 [第 4 章](http://webdocs.cs.ualberta.ca/~sutton/book/ebook/node40.html) を参考にしてください。
-簡潔に言うと エージェントは その 方策(policy) $\pi(a \mid s)$ に基づいて 環境と対話します。
-方策とは 状態 $s$ から 行為 $a$ を導く関数です。
-ある行為が行われた後 えージェーンとは 環境から報酬 $r$ を受取ります。
-それゆえ エージェントと環境との相互作用は $s\_t, a\_t, r\_t, s\_{t+1}, a\_{t+1}, r\_{t+1}, s\_{t+2} \dots$ ここで  $t$ (時刻) を指標とした形になります。
-動的プログラミング (DP) のアプローチでは 方策  $\pi^*$ とは「価値関数」 $\pi$ に従って，環境と相互作用し，状態  $s$ から始まって期待報酬の最適値
-時間を指標とした最大値を与え得る最適方略です。
+簡潔に言うと エージェントは その 方針(policy) \(\pi(a \mid s)\) に基づいて 環境と対話します。
+方針とは 状態 \(s\) から 行為 \(a\) を導く関数です。
+ある行為が行われた後 えージェーンとは 環境から報酬 \(r\) を受取ります。
+それゆえ エージェントと環境との相互作用は \(s_t, a_t, r_t, s_{t+1}, a_{t+1}, r_{t+1}, s_{t+2} \ldots\) ここで  \(t\) (時刻) を指標とした形になります。
+動的プログラミング (DP) のアプローチでは 方針  \(\pi^{\star}\) とは「価値関数」 \(\pi\) に従って，環境と相互作用し，状態 \(s\) から始まって期待報酬の最適値時間を指標とした最大値を与え得る最適方略です。
 
 $$
-V^\pi(s) = E \left\{ r_t + \gamma r_{t+1} + \gamma^2 r_{t+2} + \ldots \mid s_t = s \right\}
+V^{\pi(s)} = \mathbb{E} \left[ r_t + \gamma r_{t+1} + \gamma^2 r_{t+2} + \ldots \mid s_t = s \right]
 $$
 
-<!-- Note that the expectation is over both 1. the agent's (in general) stochastic policy and 2. the environment dynamics; That is, how the environment evolves when the agent takes an action \\(a\\) in state \\(s\\) and what the obtained reward is in that case. The constant \\(\gamma\\) is a discount factor that gives more weight to earlier rewards than the later ones. We can start writing out the expectation. To get the value of state \\(s\\) we sum over all the actions the agent would take, then over all ways the environment could respond, and so on back and forth. When you do this, you'll find that:
- -->
+<!-- Note that the expectation is over both 1. the agent's (in general) stochastic policy and 2. the environment dynamics; That is, how the environment evolves when the agent takes an action \\(a\\) in state \\(s\\) and what the obtained reward is in that case. The constant \\(\gamma\\) is a discount factor that gives more weight to earlier rewards than the later ones. We can start writing out the expectation. To get the value of state \\(s\\) we sum over all the actions the agent would take, then over all ways the environment could respond, and so on back and forth. When you do this, you'll find that:-->
 
-期待値は 1. 確率的な方策と 2. 環境のダイナミクスの両方を超えていることに注意してください。
-定数 $\Gamma$ は 早い方の報酬の方が 重視される割引係数です。
-状態 $s$ で行動 $a$ を起こしたときに 環境がどのように変化し そのときに得られる報酬がどのようなものになるのか ということです。
-定数 ($\gamma$) は、後のものよりも先の報酬に重みを与える割引係数です。
+期待値は 1. 確率的な方針と 2. 環境のダイナミクスの両方を超えていることに注意してください。
+定数 \(\gamma\) は 早い方の報酬の方が 重視される割引係数です。
+状態 \(s\) で行動 \(a\) を起こしたときに 環境がどのように変化し そのときに得られる報酬がどのようなものになるのか ということです。
+定数 (\(\gamma\)) は、後のものよりも先の報酬に重みを与える割引係数です。
 
-では、期待値を書き出してみましょう。状態を得るために  
-期待値を書き出してみると，
-態を得るために  
-そうすると、次のようなことがわかります。
+期待値を書き出してみましょう。状態を得るために期待値を書き出してみると，次のようなことがわかります：
 
 $$
-\pi(s) = \sum\_{a} \pi(s,a) \sum\_{s'} \mathcal{P}_{ss'}^{a} \left[ \mathcal{R}_{ss'}^{a} + \gamma V^\pi(s') \right]
+\pi(s) = \sum_{a} \pi(s,a) \sum_{s^{\prime}} \mathcal{P}_{ss\prime}^{a} \left[ \mathcal{R}_{ss\prime}^{a} + \gamma\,V^{\pi(s\prime)} \right]
 $$
 
-上式  $\mathcal{P}_{ss'}^{a}, \mathcal{R}_{ss'}^{a}$ は特定の環境については定数です。
-次の状態 $s'$ は，状態 $s$ で行動 $a$ をとることで繰り返し与えられます。
-この方程式は **ベルマン方程式** と呼ばれ、与えられた方策の価値関数が満たすべき再帰的な関係を記述しています。
+上式 \(\mathcal{P}_{ss'}^{a}\), \(\mathcal{R}_{ss'}^{a}\) は特定の環境については定数です。
+次の状態 \(s^{\prime}\) は，状態 \(s\) で行動 \(a\) をとることで繰り返し与えられます。
+この方程式は **ベルマン方程式 Bellmann equation** と呼ばれ，与えられた方針の価値関数が満たすべき再帰的な関係を記述しています。
 
-<!-- 
-In the above equation \\(\mathcal{P}\_{ss'}, \mathcal{R}\_{ss'}^{a}\\) are fixed constants specific to the environment, and give the probability of the next state s′ given that the agent took action a in state s, and the expected reward for that transition, respectively. 
+<!-- In the above equation \\(\mathcal{P}\_{ss'}, \mathcal{R}\_{ss'}^{a}\\) are fixed constants specific to the environment, and give the probability of the next state s′ given that the agent took action a in state s, and the expected reward for that transition, respectively. 
 This equation is called the Bellman Equation and interestingly, it describes a recursive relationship that the value function for a given policy should satisfy.
-and give the probability of the next state \\(s'\\) given that the agent took action \\(a\\) in state \\(s\\), and the expected reward for that transition, respectively. This equation is called the **Bellman Equation** and interestingly, it describes a recursive relationship that the value function for a given policy should satisfy.
- -->
+and give the probability of the next state \\(s'\\) given that the agent took action \\(a\\) in state \\(s\\), and the expected reward for that transition, respectively. This equation is called the **Bellman Equation** and interestingly, it describes a recursive relationship that the value function for a given policy should satisfy. -->
+
 <!-- With our goal of finding the optimal policy \\(\pi^\*(s,a)\\) that gets the most Value from all states, our strategy will be to follow the **Policy Iteration** scheme: We start out with some diffuse initial policy and evaluate the Value function of every state under that policy by turning the Bellman equation into an update. The value function effectively diffuses the rewards backwards through the environment dynamics and the agent's expected actions, as given by its current policy. Once we estimate the values of all states we will update the policy to be greedy with respect the Value function. We then re-estimate the Value of each state, and continue iterating until we converge to the optimal policy (the process can be shown to converge). These two steps can be controlled by the buttons in the interface:
 
 - The **Policy Evaluation (one sweep)** button turns the Bellman equation into a synchronous update and performs a single step of Value Function estimation. Intuitively, this update is diffusing the raw Rewards at each state to other nearby states through 1. the the dynamics of the environment and 2. the current policy.
 - The **Policy Update** button iterates over all states and updates the policy at each state to take the action that leads to the state with the best Value (integrating over the next state distribution of the environment for each action).
 - The **Value Iteration** button starts a timer that presses the two buttons in turns. In particular, note that Value Iteration doesn't wait for the Value function to be fully estimates, but only a single synchronous sweep of Bellman update is carried out. In full policy iteration there would be many sweeps (until convergence) of backups before the policy is updated.
- -->
+-->
 
-目標は、すべての状態から最も多くの価値を得る最適な政策 \\(\pi^\*(s,a))\\) を見つけることです。
+目標は，すべての状態から最も多くの価値を得る最適な方針 \(\pi^{\star}(s,a)\) を見つけることです。
 戦略は **方略反復 policy Iteration** スキームに従うことになります。
-初期方策から始めて その方策下で ベルマン方程式 を更新して 各状態の価値関数を評価します。
-価値関数は 現在の方策 によって与えられ、環境のダイナミクス と エージェントの期待される行動 とを通して 効果的に後方に報酬を拡散させます。
-一旦 すべての状態の値を推定したら、価値関数に関して貪欲に方策を更新します。
-その後 各状態の値を再推定し 最適な方策に収束するまで反復を繰り返します
+初期方針から始めて その方針下で ベルマン方程式 を更新して 各状態の価値関数を評価します。
+価値関数は 現在の方針 によって与えられ，環境のダイナミクス と エージェントの期待される行動 とを通して 効果的に後方に報酬を拡散させます。
+一旦 すべての状態の値を推定したら，価値関数に関して貪欲に方針を更新します。
+その後 各状態の値を再推定し 最適な方針に収束するまで反復を繰り返します
 このプロセスは収束することを示すことができます。
 この 2 つのステップは，インタフェースのボタンで制御できます。
 
-- **方策評価（1回のスィープ）**  ボタンは ベルマン方程式を同期更新に変え 価値関数推定の 1 つのステップを実行します。直感的には この更新では 1. 環境のダイナミクスと 2. 現在のポリシー とを介して、 各状態での生の報酬を他の近くの状態に拡散します。
-- **方策更新** ボタンは、 すべての状態を反復処理し、 各状態で方策を更新します。最高の価値を持つ状態につながる行動を取るようにします。各行動のための環境の次の状態分布を積分します。
-- **価値反復** ボタンは 2 つのボタンを交互に押すタイマーを開始します。特に 価値反復 は 価値関数 が完全に推定されるのを待たずに ベルマン更新 の単一の同期スイープのみが 実行されることに注意してください。 完全な方策反復では、方策が更新される前にバックアップのスイープ（収束まで）が何度も行われます。
+- **方針評価（1 回のスィープ）**  ボタンは ベルマン方程式を同期更新に変え 価値関数推定の 1 つのステップを実行します。直感的には この更新では 1. 環境のダイナミクスと 2. 現在のポリシー とを介して、 各状態での生の報酬を他の近くの状態に拡散します。
+- **方針更新** ボタンは、 すべての状態を反復処理し、 各状態で方針を更新します。最高の価値を持つ状態につながる行動を取るようにします。各行動のための環境の次の状態分布を積分します。
+- **価値反復** ボタンは 2 つのボタンを交互に押すタイマーを開始します。特に 価値反復 は 価値関数 が完全に推定されるのを待たずに ベルマン更新 の単一の同期スイープのみが 実行されることに注意してください。 完全な方針反復では、方針が更新される前にバックアップのスイープ（収束まで）が何度も行われます。
 
 
 ### コードの概要 <!--Sketch of the Code-->
@@ -575,7 +569,7 @@ and give the probability of the next state \\(s'\\) given that the agent took ac
 <!-- The goal of **Policy Evaluation** is to update the value of every state by diffusing the rewards backwards through the dynamics of the world and current policy (this is called a *backup*). The code looks like this:
 -->
 
-**ポリシー評価** の目的は 世界 と 現在の方策 の ダイナミクスを介して 報酬を後方に拡散させることで すべての状態の値を更新することです（これを **バックアップ**と呼びます）。 コードは以下のようになっています。
+**ポリシー評価** の目的は 世界 と 現在の方針 の ダイナミクスを介して 報酬を後方に拡散させることで すべての状態の値を更新することです（これを **バックアップ**と呼びます）。 コードは以下のようになっています。
 
 <pre><code class="js">
 evaluatePolicy: function() {
@@ -586,7 +580,7 @@ evaluatePolicy: function() {
     var poss = this.env.allowedActions(s); // 可能な全行動について<!--fetch all possible actions-->
     for(var i=0,n=poss.length;i < n;i++) {
       var a = poss[i];
-      var prob = this.P[a*this.ns+s]; // 現時点での方策の元での行動確率 <!--probability of taking action under current policy-->
+      var prob = this.P[a*this.ns+s]; // 現時点での方針の元での行動確率 <!--probability of taking action under current policy-->
       var ns = this.env.nextStateDistribution(s,a); // 次の状態をルックアップ<!--look up the next state-->
       var rs = this.env.reward(s,a,ns); // s->a->ns 遷移の報酬を取得 <!--get reward for s->a->ns transition-->
       v += prob * (rs + this.gamma * this.V[ns]);
@@ -601,28 +595,28 @@ evaluatePolicy: function() {
 -->
 
 ここでは `this.ns`  (状態の数)、 現在のポリシーを格納する `this.P`、 環境オブジェクトへのポインタ `this.env` があります。
-この実装では 方策の配列は一次元です。
+この実装では 方針の配列は一次元です。
 ですが、任意の状態で何かの行動を起こす確率を格納しています。
 このコードは 各状態に対する同期的な値のバックアップを実装しています。
 
+$$\begin{align}
+V^\pi(s) & = E_\pi \left\{ r_t + \gamma r_{t+1} +  \gamma^{2} r_{t+2} + \ldots \mid s_t = s \right\} \\
+& = E_\pi \left\{ r_t + \gamma V^\pi(s_{t+1}) \mid s_t = s  \right\} \\
+& = \sum_a \pi(s,a) \sum_{s'} P_{ss^{\prime}}^a \left[ R_{ss'}^a + \gamma V(s^{\prime}) \right]
+\end{align}$$
 
-\begin{align}
-V^\pi(s) & = E_\pi \left\{ r_t + \\gamma r_{t+1} +  \gamma^2 r_{t+2} + \ldots \mid s_t = s  \right\} \\
-& = E_\pi \left\{ r_t + \gamma V^\pi(s_{t+1}) \mid s_t = s  \left\} \\
-& = \sum_a \pi(s,a) \sum_{s'} \mathcal{P}_{ss'}^a \left[ \mathcal{R}_{ss'}^a + \gamma V(s') \right]
-\end{align}
+<!-- However, note that in the code we only took expectation over the policy actions (the first sum above), while the second sum above was not evaluated because this Gridworld is deterministic (i.e. `ns` in the code is just a single integer indicating the next state). 
+Hence, the entire probability mass is on a single next state and no expectation is needed.
 
-<!-- However, note that in the code we only took expectation over the policy actions (the first sum above), while the second sum above was not evaluated because this Gridworld is deterministic (i.e. `ns` in the code is just a single integer indicating the next state). Hence, the entire probability mass is on a single next state and no expectation is needed.
+Once the Value function was re-estimated, we can perform a **Policy Update**, making the policy greedy with respect to the estimate Value in each state. 
+This is a very simple process, but the code below is a little bloated because we're handling ties between actions carefully and distributing the policy probabilities equally over all winning actions:-->
 
-Once the Value function was re-estimated, we can perform a **Policy Update**, making the policy greedy with respect to the estimate Value in each state. This is a very simple process, but the code below is a little bloated because we're handling ties between actions carefully and distributing the policy probabilities equally over all winning actions:
- -->
-
-このコードでは 方策行動に対する期待値（上の第一の和）のみを取っています。
+このコードでは 方針行動に対する期待値（上の第一の和）のみを取っています。
 ですが このグリッドワールドは決定論的であるため、上の第二の和は評価されていないことに注意です。
 すなわち、コード中の `ns` は次の状態を示す単一の整数です。
 したがって 全確率量 は単一の次の状態にあり、期待値は不要です。
 
-価値関数 が再推定されると **方策更新 (policy update)** を実行して、各状態での推定値に対して方策を貪欲にすることができます。
+価値関数 が再推定されると **方針更新 (policy update)** を実行して、各状態での推定値に対して方針を貪欲にすることができます。
 これは非常に簡単なプロセスです。
 以下のコードは少し拡張しています。
 これは、アクション間の結びつきを慎重に処理し、
@@ -631,7 +625,7 @@ Once the Value function was re-estimated, we can perform a **Policy Update**, ma
 
 <pre><code class="js">
 updatePolicy: function() {
-  // 学習した各関数について貪欲に方策を更新する <!--update policy to be greedy w.r.t. learned Value function-->
+  // 学習した各関数について貪欲に方針を更新する <!--update policy to be greedy w.r.t. learned Value function-->
   // すべての状態について繰り返し... <!--iterate over all states...-->
   for(var s=0;s < this.ns;s++) {
     var poss = this.env.allowedActions(s);
@@ -649,7 +643,7 @@ updatePolicy: function() {
       if(i === 0 || v > vmax) { vmax = v; nmax = 1; }
       else if(v === vmax) { nmax += 1; }
     }
-    // すべての行動に渡って方策を更新 <!--update policy smoothly across all argmaxy actions-->
+    // すべての行動に渡って方針を更新 <!--update policy smoothly across all argmaxy actions-->
     for(var i=0,n=poss.length;i < n;i++) {
       var a = poss[i];
       this.P[a*this.ns+s] = (vs[i] === vmax) ? 1.0/nmax : 0.0;
@@ -658,35 +652,31 @@ updatePolicy: function() {
 },
 </code></pre>
 
-<!-- Here, we are computing the action value function at each state \\(Q(s,a)\\), which measures how much expected reward we would get by taking the action \\(a\\) in the state \\(s\\). The function has the form:
- -->
 
-ここでは、各状態 $Q(s,a)$ での行動価値関数を 計算しています。
-Q とは，ある行動 $a$ をとることで，どの程度期待報酬が得られるかを表す関数です。
+ここでは、各状態 \(Q(s,a)\) での行動価値関数を 計算しています。
+Q とは，ある行動 \(a\) をとることで，どの程度期待報酬が得られるかを表す関数です。
 Q 関数は以下のようになります:
+<!-- Here, we are computing the action value function at each state \\(Q(s,a)\\), which measures how much expected reward we would get by taking the action \\(a\\) in the state \\(s\\). The function has the form: -->
 
-\begin{align}
-Q^\pi (s,a) &= E_\pi \left\{ r_t + \gamma V^\pi(s_{t+1}) \mid s_t = s, a_t = a \left\} \\
-            &= \sum_{s'} \mathcal{P}_{ss'}^a \left[\mathcal{R}_{ss'}^a + \gamma V^\pi(s') \right]
-\end{align}
+$$\begin{align}
+Q^{\pi(s,a)} &= E_{\pi} \left\{ r_t + \gamma V^{\pi(s_{t+1})} \mid s_t = s, a_t = a \right\} \\
+            &= \sum_{s\prime} \mathcal{P}_{ss\prime}^{a} \left[\mathcal{R}_{ss\prime}^{a} + \gamma V^{\pi(s\prime)} \right]
+\end{align}$$
 
-<!-- In our Gridworld example, we are looping over all states and evaluating the Q function for each of the (up to) four possible actions. Then we update the policy to take the argmaxy actions at each state. That is, 
- -->
-
-グリッドワールド では すべての状態をループして 最大 4 つの 行為のそれぞれについて Q関数 を評価します。
-各状態で最大値を与える行動を実行するように方策を更新します。以下のようになります:
-
+グリッドワールド では すべての状態をループして 最大 4 つの 行為のそれぞれについて Q 関数 を評価します。
+各状態で最大値を与える行動を実行するように方針を更新します。以下のようになります:
+<!-- In our Gridworld example, we are looping over all states and evaluating the Q function for each of the (up to) four possible actions. Then we update the policy to take the argmaxy actions at each state. That is,  -->
 
 $$
 \pi'(s) = \arg\max_a Q(s,a)
 $$
 
-<!-- It can be shown (see Richard Sutton's book) that performing these updates over and over again is guaranteed to converge to the optimal policy. In this Gridworld example, this corresponds to arrows that perfectly guide the agent to the terminal state where it gets reward +1.
+<!-- It can be shown (see Richard Sutton's book) that performing these updates over and over again is guaranteed to converge to the optimal policy. 
+In this Gridworld example, this corresponds to arrows that perfectly guide the agent to the terminal state where it gets reward +1.
 -->
 
 このような更新を何度も何度も行うことで、 最適な政策に収束することが保証されています。（リチャード・サットンの本を参照）。
 このグリッドワールドの例では、エージェントが 報酬+1 を得る終末状態 へと完璧に導く矢印に対応しています。
-
 
 ### REINFORCE js API の 動的プログラミングの使用 <!--REINFORCEjs API use of DP-->
 

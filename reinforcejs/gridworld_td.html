@@ -31,6 +31,11 @@
   src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
   </script>
    -->
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS_CHTML"></script>
+ <script type="text/x-mathjax-config">
+  MathJax.Hub.Config({ TeX: { equationNumbers: {autoNumber: "all"} } });
+  </script>
+
 
   <!-- rljs -->
   <script type="text/javascript" src="./lib/rl.js"></script>
@@ -600,14 +605,14 @@
 var spec = {}
 spec.update = 'qlearn'; // 'qlearn' または 'sarsa'
 spec.gamma = 0.9; // 割引率  [0, 1)
-spec.epsilon = 0.2; // イプシロン貪欲方策のためのイプシロンの初期値 [0, 1)
+spec.epsilon = 0.2; // イプシロン貪欲方針のためのイプシロンの初期値 [0, 1)
 spec.alpha = 0.1; // 価値関数の学習率
 spec.lambda = 0; // 妥当性の痕跡の減衰率  [0,1). 0 = 妥当性の痕跡なし
 spec.replacing_traces = true; // トレースを累積するか，置き換えるかの設定
 spec.planN = 50; // 繰り返し毎のプランニングステップ数 0 は プランニングなし 
 
 spec.smooth_policy_update = true; // non-standard, updates policy smoothly to follow max_a Q
-spec.beta = 0.1; // スムーズ方策更新の学習率
+spec.beta = 0.1; // スムーズ方針更新の学習率
 </textarea>
    <button class="btn btn-danger" onclick="resetAgent()" style="width:180px;height:50px;margin-bottom:5px;">エージェントの再初期化</button>
    <button class="btn btn-primary" onclick="tdlearn()" style="width:170px;height:50px;margin-bottom:5px;">TD 学習 切り替え</button>
@@ -645,10 +650,10 @@ spec.beta = 0.1; // スムーズ方策更新の学習率
 - **報酬** エージェントは 中央のマス （R 1.0を示すマス） にいるときに +1 の報酬を受け取ります。 いくつかの状態では -1 の報酬を受け取ります（R -1.0 と表示）。 報酬が +1.0 の状態が ゴール状態です。ゴールするとエージェントをスタート状態に戻してリセットします。
 
 この例は 決定論的有限マルコフ決定過程 (MDP) です。
-エージェントの目標は常に 将来の割引された報酬 を最大化する エージェントの方策 (矢印で示されている)を見つけることです。
-私のお気に入りの部分は 価値反復を収束させ、 セルの報酬を変更して、方策が調整されるのを見ることです。
+エージェントの目標は常に 将来の割引された報酬 を最大化する エージェントの方針 (矢印で示されている)を見つけることです。
+私のお気に入りの部分は 価値反復を収束させ、 セルの報酬を変更して、方針が調整されるのを見ることです。
 
-**インターフェース** セルの色（最初はすべて白）は 現在の方策で その状態の 価値（割引報酬）の現在の推定値を示しています。
+**インターフェース** セルの色（最初はすべて白）は 現在の方針で その状態の 価値（割引報酬）の現在の推定値を示しています。
 任意のセルを選択して **セルの報酬変更** スライダーを使って報酬を変更することができます。
 
 <!-- (*Copy-pasted from Dynamic Programming demo*). This is a toy environment called **Gridworld** that is often used as a toy model in the Reinforcement Learning literature. In this particular case:
@@ -665,26 +670,20 @@ In other words, this is a deterministic, finite Markov Decision Process (MDP) an
 
 ### TD 学習 (Temporal Difference Learning)
 
-TD 法 （有限状態マルコフ決定過程 MDP）は **リチャード サットン Richard Sutton のオンライン教科書** の [第6章](http://webdocs.cs.ualberta.ca/~sutton/book/ebook/node60.html)
-に解説があります。
-本 REINFORCEjs では 第 7, 9, 8 章 にある数多くの ベルとホイッスル を実装しています。7 章は 適格性トレース (eligibility traces), 8 章は，プランニング, 9 章は関数近似，一般ディープ Q 学習 が記載されています。
-
+TD 法 （有限状態マルコフ決定過程 MDP）は **リチャード サットン Richard Sutton のオンライン教科書** の [第 6 章](http://webdocs.cs.ualberta.ca/~sutton/book/ebook/node60.html) に解説があります。本 REINFORCEjs では 第 7, 9, 8 章 にある数多くの ベルとホイッスル を実装しています。7 章は 適格性トレース (eligibility traces), 8 章は，プランニング, 9 章は関数近似，一般深層 Q 学習 が記載されています。
 <!-- TD methods (for finite MDPs) are covered very nicely in **Richard Sutton's Free Online Book on Reinforcement Learning**, in this particular case [Chapter 6](http://webdocs.cs.ualberta.ca/~sutton/book/ebook/node60.html), but REINFORCEjs also implements many of the bells and whistles described in Chapters 7 (Eligibility Traces), Chapter 9 (Planning), and Chapter 8 (Function approximation and more generally Deep Q Learning).-->
 
-重要な概念としては，行動価値関数の推定が挙げられます。
-行動価値関数とは，エージェントが受け取る 割引済み期待報酬です。
-これは 行動 \\(a\\) を状態 \\(s\\) で行って，任意の方策 \\(\pi(a\\vert s)\\) に従う場合の関数で，次式のとおりです:
-
+重要な概念としては，行動価値関数の推定が挙げられます。行動価値関数とは，エージェントが受け取る 割引済み期待報酬です。
+これは 行動 \(a\) を状態 \(s\) で行って，任意の方針 \(\pi(a \mid s)\) に従う場合の関数で，次式のとおりです:
 <!-- Briefly, the core idea is to estimate the action value function \\(Q^\pi(s,a)\\), which is the expected discounted reward obtained by the agent by taking action \\(a\\) in state \\(s\\) and then following some particular policy \\(\pi(a \\mid s)\\):-->
 
 $$
-Q^\pi (s,a) = E\_\pi \\{ r\_t + \\gamma r\_{t+1} + \\gamma^2 r\_{t+2} + \\ldots \\mid s\_t = s, a\_t = a \\}
+Q^{\pi}(s,a) = E_{\pi} \left\{ r_{t} + \gamma r_{t+1} + \gamma^{2} r_{t+2} + \ldots \mid s_t = s, a_t = a \right\}
 $$
 
-
-上の期待値は，2 つの確率変動するソース，すなわち (1) 環境， (2) エージェントの方策 から成り立っています。
-動的プログラミング法とは異なり，TD 学習では，環境と相互作用するエージェントの視点で価値関数を推定します。経験を重ねるたびにその都度方策を更新します。
-時刻 t で付番された長い訓練系列 \\(s\_t, a\_t, r\_t, s\_{t+1}, a\_{t+1}, r\_{t+1}, s\_{t+2}, \ldots \\) からエージェントは環境と相互作用します。
+上の期待値は，2 つの確率変動するソース，すなわち (1) 環境， (2) エージェントの方針 から成り立っています。
+動的プログラミング法とは異なり，TD 学習では，環境と相互作用するエージェントの視点で価値関数を推定します。経験を重ねるたびにその都度方針を更新します。
+時刻 $t$ で付番された長い訓練系列 \(s_t, a_t, r_t, s_{t+1}, a_{t+1}, r_{t+1}, s_{t+2}, \ldots\) からエージェントは環境と相互作用します。
 
 <!-- The expectation above is really over two stochastic sources: 1. the environment and 2. the agent policy which in the general case is also stochastic. Unlike Dynamic Programming, Temporal Difference Learning estimates the value functions from the point of view of an agent who is interacting with the environment, collecting experience about its dynamics and adjusting its policy online. That is, the agent's interaction with the environment (which forms our training set) is a long sequence of \\(s\_t, a\_t, r\_t, s\_{t+1}, a\_{t+1}, r\_{t+1}, s\_{t+2}, \ldots \\), indexed by t (time): -->
 
@@ -692,39 +691,37 @@ $$
 <img src="img/sarsa.png">
 </div>
 
-駄菓子菓子，通常の機械学習の設定とは違って，エージェントが採る行動によってその訓練集合が変動します。
-知っておくべき重要な概念としては，Q 関数はベルマン方程式を満たしている，ということが挙げられます。
-Q 関数とは，一つの行動ノード \\((s\_t, a\_t)\\) から次のノード \\((s\_{t+1}, a\_{t+1})\\) への状態遷移に関係する関数です。以下を見てください:
+駄菓子菓子，通常の機械学習の設定とは違って，エージェントが採る行動によってその訓練集合が変動します。知っておくべき重要な概念としては，Q 関数はベルマン方程式を満たしている，ということが挙げられます。Q 関数とは，一つの行動ノード \((s_{t}, a_{t})\) から次のノード \((s_{t+1},a_{t+1})\) への状態遷移に関係する関数です。以下を見てください:
 
 <!-- However, unlike a standard Machine Learning setting the agent picks the actions, and hence influences its own training set. Fun! The core idea is to notice that the Q function satisfies the Bellman equation, which is a recurrence relation that relates the Q function at one action node \\((s\_t, a\_t)\\) to the next one \\((s\_{t+1}, a\_{t+1})\\). In particular, looking at the above diagram the agent: -->
 
-1. ある状態 \\(s\_t\\) でエージェントは行動 \\(a\_t\\) を採る <!--The agent picked some action \\(a\_t\\) in state \\(s\_t\\)-->
-2. エージェントは環境から報酬 \\(r\_t\\) を受け取り，状態 \\(s\_{t+1}\\) が更新される <!--The environment responded with some reward \\(r\_t\\) and new state \\(s\_{t+1}\\)-->
-3. エージェントは現在の方策 \\(\pi\\) に従って行動 \\(a\_{t+1}\\) を採る <!--The agent then picks some new action \\(a\_{t+1}\\) from its current policy \\(\pi\\).-->
+1. ある状態 \(s_t\) でエージェントは行動 \(a_t\) をとる
+2. エージェントは環境から報酬 \(r_t\) を受け取り，状態 \(s_{t+1}\) が更新される
+3. エージェントは現在の方針 \(\pi\) に従って行動 \(a_{t+1}\) をとる
+
+<!--The agent picked some action \\(a\_t\\) in state \\(s\_t\\)-->
+<!--The environment responded with some reward \\(r\_t\\) and new state \\(s\_{t+1}\\)-->
+<!--The agent then picks some new action \\(a\_{t+1}\\) from its current policy \\(\pi\\).-->
 
 この行動の元での期待報酬を漸化式を用いて書き表すことができます:
-
 <!--We can explicitly write out the expect reward of this behavior and express Q recursively based on itself:-->
 
 $$
-Q(s,a) = \sum\_{s'} \mathcal{P}\_{ss'}^a \left[ \mathcal{R}\_{ss'}^a + \\gamma \sum\_{a'} \pi(s',a') Q(s',a') \right]
+Q(s,a) = \sum_{s\prime} \mathcal{P}_{ss\prime}^{a} \left[ \mathcal{R}_{ss\prime}^{a} + \gamma \sum_{a\prime} \pi(s\prime,a\prime)\; Q(s\prime,a\prime) \right]
 $$
 
-ここで，2 つのランダムなソースが足し合わされています。この 2 つとは次の状態とエージェントの現在の方策です。
-上式は \\(Q\\) はある数 (すべて 0 とか) で初期化されていて，繰り返し更新されます。
-環境のダイナミクス \\(\mathcal{P}\\) を参照することはできません。それでも，エージェントは経験に基づいて環境と相互作用して，未知の分布からサンプルを入手できます。
-環境とは違って，方策 \\(\pi\\) は参照可能です。実際には簡単なサンプリングを行う次式で定義される サルサ (SARSA) アルゴリズムが考えられます:
+ここで，2 つのランダムなソースが足し合わされています。この 2 つとは次の状態とエージェントの現在の方針です。
+上式は \(Q\) はある数 (すべて 0 とか) で初期化されていて，繰り返し更新されます。
+環境のダイナミクス \(\mathcal{P}\) を参照することはできません。それでも，エージェントは経験に基づいて環境と相互作用して，未知の分布からサンプルを入手できます。
+環境とは違って，方針 \(\pi\) は参照可能です。実際には簡単なサンプリングを行う次式で定義される サルサ (SARSA) アルゴリズムが考えられます:
 
 <!-- Where we see the two sources of randomness explicitly summed over (first over the next state, and then over the agent's current policy). Since this equation is expected to hold, our strategy is to initialize \\(Q\\) with some numbers (e.g. all zeros) and then turn this recurrence relation into an update. Of course, we don't have access to the environment dynamics \\(\mathcal{P}\\), but we can base the update on the agent's experience from interacting with the environment, which is at least a sample from this unknown distribution. Notice that we do have access to the policy \\(\pi\\) so we could in principle evaluate the second sum exactly, but in practice it is simpler (especially if your actions were continuous) to sample this part as well, giving rise to the **SARSA** (short for s,a,r,s',a', get it?) algorithm: -->
 
 $$
-Q(s\_t, a\_t) \leftarrow Q(s\_t, a\_t) + \alpha \left[ \underbrace{r\_t + \gamma Q(s\_{t+1}, a\_{t+1})}\_{target} - \underbrace{Q(s\_t, a\_t)}\_{current} \right]
+Q(s_{t}, a_{t}) \leftarrow Q(s_{t},a_{t}) + \alpha \left[ \underbrace{r_t + \gamma Q(s_{t+1}, a_{t+1})}_{target} - \underbrace{Q(s_t, a_t)}_{current} \right]
 $$
 
-上式で \\(\alpha\\) は学習率です。カッコ内の量は **TD 誤差 (TD errors)** と呼ばれています。
-すなわち，任意の初期値 \\(Q\\) から出発して 方策 \\(\pi\\) を用いて環境と相互作用し，状態と行動と報酬の連鎖 (s, a, r,...) を繰り返すことになります。
-この連鎖を訓練データとみなして，その都度確率勾配法によって損失関数，この場合 ベルマンの漸化式 を最小化します。
-Q 関数を更新するたびに，方策も貪欲に (greedy) 更新します。サットン本では， **方策反復 policy iteration** が繰り返されます(下図)。
+上式で \(\alpha\) は学習率です。カッコ内の量は **TD 誤差 (TD errors)** と呼ばれています。すなわち，任意の初期値 \(Q\) から出発して 方針 \(\pi\) を用いて環境と相互作用し，状態と行動と報酬の連鎖 \((s, a, r,\ldots)\) を繰り返すことになります。この連鎖を訓練データとみなして，その都度確率勾配法によって損失関数，この場合 ベルマンの漸化式 を最小化します。Q 関数を更新するたびに，方針も貪欲に (greedy) 更新します。サットン本では， **方針反復 policy iteration** が繰り返されます(下図)。
 
 <!-- Here the parameter \\( \alpha \\) is the learning rate, and the quantity inside the bracket is called the **TD Error**. In other words the idea is to interact with the environment by starting with some initial \\(Q\\), using some policy \\(\\pi\\), and keeping track of a chain of (s,a,r,...). We then simply treat this as training data, and use online stochastic gradient descent to minimize the loss function, which in this case is the Bellman recurrence relation. Each time we perform the update to the Q function, we can also update our policy to be greedy with respect to our new belief about Q. That is, in each state the policy becomes to take the action that maximizes Q. This approach of starting with some value function and policy and iteratively updating one based on the other is the **policy iteration** scheme described in Sutton's book: -->
 
@@ -732,30 +729,24 @@ Q 関数を更新するたびに，方策も貪欲に (greedy) 更新します�
 <img src="img/policyiter.png">
 </div>
 
-**SARA** は **オン ポリシー** 法と呼ばれます。これは，ある特定の方策から Q 関数を評価するために，オン(ポリシー) と呼ばれるからです。
-複数の方策から Q 関数をコントロールするような場合の方が良い場合があります。
+**SARA** は **オンポリシー** 法と呼ばれます。これは，ある特定の方針から Q 関数を評価するために，オン(ポリシー) と呼ばれるからです。複数の方針から Q 関数をコントロールするような場合の方が良い場合があります。
 これは **Q 学習** と呼ばれ，次式で定義されます。
 
 <!-- Now, **SARSA** is called an **on-policy** method because it's evaluating the Q function for a particular policy. It turns out that if you're interested in control rather than estimating Q for some policy, in practice there is an update that works much better. It's called **Q-Learning** and it has the form: -->
 
 $$
-Q(s\_t, a\_t) \leftarrow Q(s\_t, a\_t) + \alpha \left[ r\_t + \gamma \max\_a Q(s\_{t+1}, a) - Q(s\_t, a\_t) \right]
+Q(s_t, a_t) \leftarrow Q(s_t, a_t) + \alpha \left[ r_t + \gamma \max_a Q(s_{t+1}, a) - Q(s_t, a_t) \right]
 $$
 
-Q 学習は **オフ ポリシー** と呼ばれます。最適な 行動価値関数 \\(Q^\*\\) と 実際の Q 関数が近似する方策とが一致しないからです。
-直感的には，このような更新方法は **楽観的** に見えます。
-最適な行動に基づく Q 関数の方針が
+Q 学習は **オフ ポリシー** と呼ばれます。最適な 行動価値関数 \(Q^\star\) と 実際の Q 関数が近似する方針とが一致しないからです。直感的には，このような更新方法は **楽観的** に見えます。最適な行動に基づく Q 関数の方針が
 
-なぜなら 現在の行動方針でたまたまサンプリングした行動に基づくのではなく， 状態 \\(s_\{t+1}\\) で取りうる最善の行動の推定値に基づいて Q 関数を更新するからです。
+なぜなら 現在の行動方針でたまたまサンプリングした行動に基づくのではなく， 状態 \(s_{t+1}\) で取りうる最善の行動の推定値に基づいて Q 関数を更新するからです。
 この グリッドワールドのデモでも SARSA よりも Q 学習の更新の方がはるかに速く収束します。
 
 <!-- This is an **off-policy** update because the behavior policy does not match the policy whose Q function is being approximated, in this case the optimal action-value function \\(Q^\*\\). Intuitively, the update looks *optimistic*, since it updates the Q function based on its estimate of the value of the best action it can take at state \\(s\_{t+1}\\), not based on the action it happened to sample with its current behavior policy. With this Gridworld demo as well, the Q-Learning update converges much faster than SARSA.-->
 
-**探索 Exploration**.  TD 学習をうまく動作させるために必要な最後の構成要素は，ある程度の **探索** を明示的に確保することです。
-もしエージェントが常に現在の方策に意固地に従うのならば，最適化中に局所最小値に陥ることが起きるでしょう。これと同様にして，探索に行き詰まる危険性があります。
-ある程度の (ランダムに) 探索を保証する (かつ，すべての収束保証を担保する) ため，一般的で簡単な方法を使います。
-これが **イプシロン貪欲 epsilon greedy** な探索と呼ばれる方法です。
-つまり、確率 イプシロン \\(\epsilon\\) でエージェントはランダムな行動をとり，残りは現在のポリシーに従います。
+**探索 Exploration**.  TD 学習をうまく動作させるために必要な最後の構成要素は，ある程度の **探索** を明示的に確保することです。もしエージェントが常に現在の方針に意固地に従うのならば，最適化中に局所最小値に陥ることが起きるでしょう。これと同様にして，探索に行き詰まる危険性があります。ある程度の (ランダムに) 探索を保証する (かつ，すべての収束保証を担保する) ため，一般的で簡単な方法を使います。これが **イプシロン貪欲 epsilon greedy** な探索と呼ばれる方法です。
+つまり、確率 イプシロン \(\epsilon\) でエージェントはランダムな行動をとり，残りは現在の方針に従います。
 このイプシロンの値通常 0.1, 0.2, くらい，訓練中は，非常に小さな値 (例えば 0.05 や 0.01 など) に緩徐 (アニーリング) されます。
 
 <!-- The last necessary component to get TD Learning to work well is to explicitly ensure some amount of exploration. If the agent always follows its current policy, the danger is that it can get stuck exploiting, somewhat similar to getting stuck in local minima during optimization. One common and perhaps simplest way to ensure some exploration (and make all converge proofs work) is to make the agent's policy **epsilon-greedy**. That is, with probability \\(\epsilon\\) the agent takes a random action, and the remainder of the time it follows its current policy. Some usual settings for this parameter are 0.1, 0.2, or so, and this is usually annealed over the duration of the trianing time to very small numbers (e.g. 0.05 or 0.01, etc). -->
@@ -768,11 +759,8 @@ Q 学習は **オフ ポリシー** と呼ばれます。最適な 行動価値�
 
 **妥当性の痕跡 eligibility traces** 妥当性の痕跡の背後にあるアイデアは，TD 更新 を より局所的なものにせず， 過去の経験の一部を介して 後方に拡散させることです。
 言い換えれば，エージェントが以前どこにいたかの (減衰する) 痕跡(トレース) を保持しておくことです。
-減衰率は ハイパーパラメータ \\(\lambda\\) で制御します。
-Q 値の更新は s,a,r,s,a,r,s,a,s,a,r... チェーンの 1 つのリンクだけでなく，最近の行動履歴に沿って実行します。
-これは Q 値がある状態 (s,a) について変化するとき，その直前の他のすべての状態も，再帰的依存性のために影響を受けるという事実から正当化さます。
-例えば あるグリッドワールドで 報酬を発見した場合 エージェントは 直前の状態の Q 値 を更新するだけでなく，その状態に至るまでに見てきた状態の Q 値 も更新することになります。
-この場合 0 値は トレースを使用しないことを意味します (デフォルト)。
+減衰率は ハイパーパラメータ \(\lambda\) で制御します。
+Q 値の更新は \(s,a,r, s,a,r, s,a,r, s,a,r,\ldots\) チェーンの 1 つのリンクだけでなく，最近の行動履歴に沿って実行します。これは Q 値がある状態 (s,a) について変化するとき，その直前の他のすべての状態も，再帰的依存性のために影響を受けるという事実から正当化さます。例えば あるグリッドワールドで 報酬を発見した場合 エージェントは 直前の状態の Q 値 を更新するだけでなく，その状態に至るまでに見てきた状態の Q 値 も更新することになります。この場合 0 値は トレースを使用しないことを意味します (デフォルト)。
 
 <!-- Looking at the options available to you in the spec for the demo, there are some usual suspects (whether we are using 'qlearn', or 'sarsa'), the discount factor `spec.gamma`, the exploration parameter `spec.epsilon`, and the learning rate `spec.alpha`. What is all the other stuff?
 
@@ -801,25 +789,26 @@ Q 値の更新は s,a,r,s,a,r,s,a,s,a,r... チェーンの 1 つのリンクだ�
 エージェントは，これらの値のサンプルを観察して，行動値関数 Q の中にそれらの十分な統計量を抽出することを行います。
 プランニングにおける基本的な考え方は，環境がどのように機能するかのモデルを明示的に維持することです。
 すなわちエージェントは，観測データから訓練されるという意味で，どのような状態や行動がどのような他の状態につながり，どのように報酬が割り当てられるかを経験するということです。
-言い換えればエージェントは，学習データの痕跡 \\(s\_t, a\_t, r\_t, s\_{t+1}, a\_{t+1}, r\_{t+1}, s\_{t+2}, \ldots\\) に基づいて，環境モデルを追従します。
+言い換えればエージェントは，学習データの痕跡 \(s_t, a_t, r_t, s_{t+1}, a_{t+1}, r_{t+1}, s_{t+2}, \ldots\) に基づいて，環境モデルを追従します。
 
 <!-- TD methods are by default called **model-free**, because they do not need to estimate the environment model. That is, we do not need to know the transition probabilities \\(\mathcal{P}\\), or the rewards assigned by the environment to the agent \\(\mathcal{R}\\). We only observe samples of these values and distil their sufficient statistics in the action value function \\(Q\\). However, a model of the environment can still prove extremely useful. The basic idea in planning is that we will explicitly maintain a model of how the environment works (trained again, from observation data). That is, what states and actions lead to what other states, and how the rewards are assigned. In other words, based on our training data trace \\(s\_t, a\_t, r\_t, s\_{t+1}, a\_{t+1}, r\_{t+1}, s\_{t+2}, \ldots \\) , the agent keeps track of the environment model: -->
 
 $$
-Model(s,a) \leftarrow s', r
+Model(s,a) \leftarrow s\prime, r
 $$
 
 <!-- In this Gridworld demo for example, it's just a simple array lookup for all pairs of \\(s,a\\). The fact that this Gridworld is deterministic helps, because these are all just fixed, unchanging values that are easy to observe once and then remember. This model is very useful because it can help us hallucinate experiences, and perform updates based on these *fake* experiences: -->
 
-例えば このグリッドワールドのデモでは，簡単なルックアップ表で \\(s,a\\) のすべての対を探しています。
+例えば このグリッドワールドのデモでは，簡単なルックアップ表で \(s,a\) のすべての対を探しています。
 このグリッドワールドが決定論的であるという事実は，ルックアップ表がすべて固定された不変の値であり，観察して覚えておくのが簡単だからです。
 このモデルは、体験を仮想的に実現させたものです。これは以下のような *フェイク* 体験に基づいて更新を行ったりするのに役立ちます。
 
-1. 実世界の行動 \\(a\\) を実行する <!--Perform some action \\(a\\) in the real world-->
-2. 環境から 新しい状態 \\(s'\\) と報酬 \\(r\\) とを受け取る <!--Get the new state \\(s'\\) and reward \\(r\\) from the environment-->
+1. 実世界の行動 \(a\) を実行する <!--Perform some action \\(a\\) in the real world-->
+2. 環境から 新しい状態 \(s\prime\) と報酬 \(r\) とを受け取る <!--Get the new state \\(s'\\) and reward \\(r\\) from the environment-->
 3. TD 更新 (Q 学習による更新など) を実施する <!--Perform a regular TD update (e.g. Q-Learning update)-->
-4. 環境モデルを更新する <!--Update the environment model with-->  \\(\text{Model}(s,a) \leftarrow s', r\\)
-5. これを **N回** 繰り返す。いくつかの \\(s,a\\) をサンプルし，モデルを用いて \\(s′,r\\) を予測し，この仮想体験について Q学習 の更新を実行する
+4. 環境モデルを更新する <!--Update the environment model with-->  \(\text{Model}(s,a) \leftarrow s', r\)
+5. これを **N 回** 繰り返す。いくつかの \(s,a\) をサンプルし，モデルを用いて \(s\prime,r\) を予測し，この仮想体験について Q学習 の更新を実行する
+
 <!--．Repeat **N** times: Sample some \\(s,a\\), use the Model to predict \\(s',r\\), perform the Q learning update on this hallucinated experience.-->
 
 <!-- Notice that we're performing many more value function updates per step using our model of the environment. In practice (and in this demo as well), this can help convergence by a large amount. You can control the number of planning steps (fake experience updates) per iteration with `spec.planN` (0 = no planning). Intuitively, the reason this works so well is that when the agent discovers the high reward state, its environment model also *knows* how to get to it, so as the hallucinated experiences end up updating all the states globally backwards through the modeled transitions. In this demo, the arrows will start to "magically" point in the right direction the very first time the high reward state is discovered. -->
@@ -846,9 +835,9 @@ $$
 **スムーズ Q 関数更新 (Smooth Q function updates)**. 最後の REINFORCEjs の設定は `spec.smooth_policy_update` と `spec.beta` です。
 この 2 つは非標準です。
 より良い可視化のために追加しました。
-これら設定では，確率的な方策を使っています。
-ですが，最大値を取る行動にゆっくりと収束するようにスムーズに方策を更新しています。
-これにより，方策の矢印がより良く，より滑らかに可視化されます。
+これら設定では，確率的な方針を使っています。
+ですが，最大値を取る行動にゆっくりと収束するようにスムーズに方針を更新しています。
+これにより，方針の矢印がより良く，より滑らかに可視化されます。
 <!--The last REINFORCEjs settings are `spec.smooth_policy_update` and `spec.beta`. This is non-standard and something I added for nicer visualizations. Normally you update the policy to always take the action that lead to highest Q. With this setting, I am using stochastic policy but smoothly updating the policy to converge slowly to the argmaxy action. This makes for nicer, smoother visualizations of the policy arrows.-->
 
 
@@ -881,7 +870,7 @@ agent = new RL.TDAgent(env, spec);
 setInterval(function(){ // 学習ループ開始
   var action = agent.act(s); // s は整数，行動 (action) も整数
   // ある環境で行動を一度実行し，報酬を得る
-  agent.learn(reward); // エージェントが Q，方策，モデルなどを更新
+  agent.learn(reward); // エージェントが Q，方針，モデルなどを更新
 }, 0);
 </code></pre>
 
