@@ -519,7 +519,7 @@ In other words, this is a deterministic, finite Markov Decision Process (MDP) an
 動的プログラミング (DP) のアプローチでは 方針  \(\pi^{\star}\) とは「価値関数」 \(\pi\) に従って，環境と相互作用し，状態 \(s\) から始まって期待報酬の最適値時間を指標とした最大値を与え得る最適方略です。
 
 $$
-V^{\pi(s)} = \mathbb{E} \left[ r_t + \gamma r_{t+1} + \gamma^2 r_{t+2} + \ldots \mid s_t = s \right]
+V^{\pi}(s) = \mathbb{E} \left[ r_t + \gamma r_{t+1} + \gamma^2 r_{t+2} + \ldots \mid s_t = s \right]
 $$
 
 <!-- Note that the expectation is over both 1. the agent's (in general) stochastic policy and 2. the environment dynamics; That is, how the environment evolves when the agent takes an action \\(a\\) in state \\(s\\) and what the obtained reward is in that case. The constant \\(\gamma\\) is a discount factor that gives more weight to earlier rewards than the later ones. We can start writing out the expectation. To get the value of state \\(s\\) we sum over all the actions the agent would take, then over all ways the environment could respond, and so on back and forth. When you do this, you'll find that:-->
@@ -532,7 +532,7 @@ $$
 期待値を書き出してみましょう。状態を得るために期待値を書き出してみると，次のようなことがわかります：
 
 $$
-\pi(s) = \sum_{a} \pi(s,a) \sum_{s^{\prime}} \mathcal{P}_{ss\prime}^{a} \left[ \mathcal{R}_{ss\prime}^{a} + \gamma\,V^{\pi(s\prime)} \right]
+\pi(s) = \sum_{a} \pi(s,a) \sum_{s^{\prime}} \mathcal{P}_{ss\prime}^{a} \left[ \mathcal{R}_{ss\prime}^{a} + \gamma\,V^{\pi}(s\prime) \right]
 $$
 
 上式 \(\mathcal{P}_{ss'}^{a}\), \(\mathcal{R}_{ss'}^{a}\) は特定の環境については定数です。
@@ -653,14 +653,14 @@ updatePolicy: function() {
 </code></pre>
 
 
-ここでは、各状態 \(Q(s,a)\) での行動価値関数を 計算しています。
+ここでは、各状態 \(Q(s,a)\) での行動価値関数を計算しています。
 Q とは，ある行動 \(a\) をとることで，どの程度期待報酬が得られるかを表す関数です。
 Q 関数は以下のようになります:
 <!-- Here, we are computing the action value function at each state \\(Q(s,a)\\), which measures how much expected reward we would get by taking the action \\(a\\) in the state \\(s\\). The function has the form: -->
 
 $$\begin{align}
-Q^{\pi(s,a)} &= E_{\pi} \left\{ r_t + \gamma V^{\pi(s_{t+1})} \mid s_t = s, a_t = a \right\} \\
-            &= \sum_{s\prime} \mathcal{P}_{ss\prime}^{a} \left[\mathcal{R}_{ss\prime}^{a} + \gamma V^{\pi(s\prime)} \right]
+Q^{\pi}(s,a) &= \mathbb{E}_{\pi} \left[ r_t + \gamma\; V^{\pi}(s_{t+1}) \mid s_{t}=s, a_{t}=a \right] \\
+            &= \sum_{s\prime} \mathcal{P}_{ss\prime}^{a} \left[\mathcal{R}_{ss\prime}^{a} + \gamma V^{\pi}(s\prime)\right]
 \end{align}$$
 
 グリッドワールド では すべての状態をループして 最大 4 つの 行為のそれぞれについて Q 関数 を評価します。
