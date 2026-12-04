@@ -350,3 +350,134 @@ Sources:
 ## 関連
 - ReAlnet：https://github.com/ZitongLu1996/ReAlnet
 - THINGS EEG2：https://osf.io/3jk45/
+
+
+# Braindecode
+
+
+**Brain-Score における Encoding**<br/>
+<img src="/2026assets/20261130chatgpt_fig8.svg" style="width:44%;">
+
+**Braindecode における Decoding**<br/>
+<img src="/2026assets/20261130chatgpt_fig9.svg" style="width:44%;">
+
+<div class="figcaption">
+典型的な利用方法の比較。上図は刺激から神経活動を予測し、下図は神経活動から刺激・行動を予測する。
+</div>
+
+### 5.1 Brain-Score：Encoding model
+
+刺激を $\mathbf s_i$ として、ANN の第 $l$ 層の内部表現を以下のように定義する。
+$$
+\mathbf{h}_{i}^{(l)}=f_\theta^{(l)}\of{\mathbf{s}_i}
+$$
+
+PLS などの線形写像を用いて神経活動を予測する。
+$$
+\hat{\mathbf{x}}_{i,t} = \mathbf{W}_{t}^{(l)}\mathbf{h}_{i}^{(l)} + \mathbf{b}_t,
+$$
+
+実測値との整合性を評価する。
+$$
+r_{c,t} = \operatorname{corr}_{i}\of{x_{i,c,t},\hat{x}_{i,c,t}}
+$$
+
+Brain-Score の多くの神経活動ベンチマークでは、PLS や Ridge Regression などが用いられる。上式はそれを EEG に適用した場合の概念的定式化である。実際のスコア集約方法やノイズ天井による補正はベンチマークによって異なる。
+
+
+<div class="figcenter">
+
+<img src="/2026assets/20261130chatgpt_fig10a.svg" style="width:66%;">
+<div class="figcaption">
+
+三つの方法論の相違。GP prior による潜在状態間の依存関係は、必ずしも Markov 的な状態遷移を意味しない。
+</div></div>
+
+
+数理的には、GPJM の場合は以下の同時分布を考える。
+$$
+p\of{\mathbf{X},RT,\mathbf{Z}} = p_{\mathrm{GP}}\of{\mathbf{Z}} p_\theta\of{\mathbf {X}\mid\mathbf{Z}} p_\psi\of{RT\mid\mathbf{Z}}
+$$
+
+EEGNet や Deep4Net では、通常、このような同時分布を明示的には定義しない。
+<center style="width:88%;">
+
+| 研究上の問い                    | 対応する方     |
+|-------------------------|--------------------|
+| ANN の内部表現は脳活動と対応するか       | Brain-Score          |
+| EEG に刺激の情報が含まれているか        | EEGNet・Deep4Net      |
+| EEG から反応時間を予測できるか         | EEGNet・Deep4Net の回帰版 |
+| EEG と RT は共通の潜在過程から生成されるか | GPJM                 |
+| 潜在状態は時間的にどう発展するか          | GP-SSM など            |
+</center>
+
+
+### 分類
+
+#### A. Encoding — 神経活動の予測
+
+<div class="figcenter">
+<img src="/2026assets/20261130chatgpt_fig21.svg" style="width:66%;">
+</div>
+
+$$
+p(\mathbf{X}\mid\mathbf{s})
+$$
+
+Brain-Score、BERG、Algonauts、Net2Brain
+
+#### B. Decoding — 行動・刺激の予測
+
+<div class="figcenter">
+<img src="/2026assets/20261130chatgpt_fig22.svg" style="width:66%;">
+</div>
+
+$$
+p(y\mid\mathbf X)
+$$
+
+Braindecode、NeuralBench、MOABB
+
+#### C. Representational Alignment — 表現構造の対応
+
+<div class="figcenter">
+<img src="/2026assets/20261130chatgpt_fig23.svg" style="width:66%;">
+</div>
+
+$$
+\operatorname{sim}(D_{\mathrm{ANN}},D_{\mathrm{EEG}},D_{\mathrm{behavior}})
+$$
+
+NeuroRA、Net2Brain、THINGS を用いた解析
+
+#### D. Latent Representation — 潜在表現の学習
+
+<div class="figcenter">
+<img src="/2026assets/20261130chatgpt_fig24.svg" style="width:66%;">
+</div>
+
+$$
+\mathbf z=f_\theta(\mathbf X)
+$$
+
+CEBRA、NLB における潜在変数モデルの一部。行動・時間は学習の制約としても利用される。
+
+#### E. Joint Generative Modeling — 同時生成モデル
+
+<div class="figcenter">
+<img src="/2026assets/20261130chatgpt_fig25.svg" style="width:66%;">
+</div>
+
+$$
+p(\mathbf X,y,\mathbf Z)=p(\mathbf Z)p(\mathbf X\mid\mathbf Z)p(y\mid\mathbf Z)
+$$
+
+GPJM などの確率的生成モデル
+A、B、C については、既に成熟したライブラリや大規模ベンチマークが存在する。
+
+D についても CEBRA や Neural Latents Benchmark のような研究基盤が存在する。
+
+一方、E に相当する、神経活動と行動の同時生成を中心とした汎用的なベンチマークについては、今回の調査範囲では Brain-Score に匹敵する規模のものは確認できなかった。
+
+ただし、これは個別の同時生成モデルに関する研究が存在しないことを意味しない。
+
