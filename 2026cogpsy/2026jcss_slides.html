@@ -1,0 +1,1042 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+ "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta http-equiv="Content-Style-Type" content="text/css" />
+  <meta name="generator" content="pandoc" />
+  <meta name="author" content="A Joint Latent Process Model of Temporal Uncertainty in Brain Activity and Behavior   浅川 伸一†，竹市 博臣‡, 鈴木 航‡, 山下 和香代* Shinichi Asakawa, Hiroshige Takeichi, Wataru Suzuki, Wakayo Yamashita  †東京女子大学情報処理センター，‡理化学研究所生命医科学研究センター 予測医学特別プロジェクト， *鹿児島大学工学部  asakawa@ieee.org     日本認知科学会第 43 回大会（JCSS2026）発表番号:O3-04, 02/Sep./2026" />
+  <title>神経活動と行動指標の不確実性を統一して扱う結合潜在過程モデル</title>
+  <style type="text/css">
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" type="text/css" media="screen, projection, print"
+    href="https://www.w3.org/Talks/Tools/Slidy2/styles/slidy.css" />
+  <link rel="stylesheet" type="text/css" media="screen, projection, print"
+   href="/Users/asakawa/study/css/markdown7.css" />
+  <link rel="stylesheet" type="text/css" media="screen, projection, print"
+   href="/study/css/turing.css" />
+  <script defer=""
+  src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"
+  type="text/javascript"></script>
+  <script src="https://www.w3.org/Talks/Tools/Slidy2/scripts/slidy.js"
+    charset="utf-8" type="text/javascript"></script>
+</head>
+<body>
+<div class="slide titlepage">
+  <h1 class="title">神経活動と行動指標の不確実性を統一して扱う結合潜在過程モデル</h1>
+  <p class="author">
+A Joint Latent Process Model of Temporal Uncertainty<br/>in Brain
+Activity and Behavior<br/><br/><br/>浅川 伸一†，竹市 博臣‡, 鈴木 航‡,
+山下 和香代*<br/>Shinichi Asakawa, Hiroshige Takeichi, Wataru Suzuki,
+Wakayo
+Yamashita<br/><br/>†東京女子大学情報処理センター，‡理化学研究所生命医科学研究センター<br/>予測医学特別プロジェクト，
+*鹿児島大学工学部<br/><br/>asakawa@ieee.org<br/><br/><br/><br/><br/>日本認知科学会第
+43 回大会（JCSS2026）発表番号:O3-04, 02/Sep./2026
+  </p>
+</div>
+<div class="slide section level1">
+
+<p><link href="asamarkdown.css" rel="stylesheet"></link></p>
+<p><span class="math display">\[
+\newcommand{\of}[1]{\left(#1\right)}
+\newcommand{\Of}[1]{\left[#1\right]}
+\newcommand{\OF}[1]{\left\{#1\right\}}
+\newcommand{\bs}[1]{\boldsymbol{#1}}
+\newcommand{\mb}[1]{\mathbf{#1}}
+\newcommand{\widebar}[1]{\overline{#1}}
+\]</span></p>
+<!-- $$
+% \newcommand{\mb}[1]{\mathbf{#1}}
+\newcommand{\Brc}[1]{\left(#1\right)}
+\newcommand{\BRc}[1]{\left[#1\right]}
+\newcommand{\Rank}{\text{rank}\;}
+\newcommand{\Hat}[1]{\widehat{#1}}
+\newcommand{\Prj}[1]{\mb{#1}\Brc{\mb{#1}^{\top}\mb{#1}}^{-1}\mb{#1}^{\top}}
+\newcommand{\RegP}[2]{\Brc{\mb{#1}^{\top}\mb{#1}}^{-1}\mb{#1}^{\top}\mb{#2}}
+\newcommand{\NSQ}[1]{\left|\mb{#1}\right|^2}
+\newcommand{\Norm}[1]{\left|#1\right|}
+\newcommand{\IP}[2]{\left({#1}\cdot{#2}\right)}
+\newcommand{\Bar}[1]{\overline{\;#1\;}}
+\newcommand{\of}[1]{\left(#1\right)}
+\newcommand{\Of}[1]{\left[#1\right]}
+\newcommand{\OF}[1]{\left\{#1\right\}}
+$$ -->
+</div>
+<div id="背景神経活動と行動を統一的に説明する難しさ"
+class="slide section level1">
+<h1>背景：神経活動と行動を統一的に説明する難しさ</h1>
+<ul>
+<li>神経活動データと行動データを統一的に説明する計算モデルの構築は，認知科学・神経科学における中心課題</li>
+<li>近年，神経時系列データに時間構造を明示的に導入する試みが拡大</li>
+<li>しかし <strong>時間的不確実性</strong> は，
+<ul>
+<li>表現学習</li>
+<li>神経モデリング</li>
+<li>行動読み出し</li>
+</ul>
+の各段階で<strong>分断的に</strong>扱われることが多い</li>
+<li>⇒
+神経活動変動と行動変動の関係が<strong>一貫して説明されない</strong></li>
+</ul>
+<!---
+---
+## 動機づけとなる観察：場面分類課題における EEG (-1)
+
+<div class="figcenter">
+Pz/Oz電極における EEG 波形（実データ）<br/>
+<img src="fig1_eeg_waveform.png" style="width:44%">
+</div>
+![Pz/Oz電極における EEG 波形（実データ）](fig1_eeg_waveform.png) -->
+<!-- **後頭・頭頂部電極（Pz, Oz）**
+
+- 応答は試行間で高い時間的一貫性
+- カテゴリ差は単一ピークではなく
+- **時間全体にわたる分散的な変調**として出現
+
+> **示唆**
+> 静的・時間圧縮表現では捉えられない／時間構造を入れただけでも不十分 -->
+</div>
+<div id="動機づけとなる観察場面分類課題" class="slide section level1">
+<h1>動機づけとなる観察：場面分類課題</h1>
+<div class="figcenter">
+<p><img src="figures/2024Karpetian_stim.svg" style="width:55%">
+<img src="figures/2023Karapetian_fig1c.png" style="width:22%"></p>
+</div>
+<p>課題：manmade vs natural 画像分類，Karapetian+(2023)
+の公開データを使用</p>
+</div>
+<div id="動機づけとなる観察-2場面分類課題における-eeg"
+class="slide section level1">
+<h1>動機づけとなる観察 (2)：場面分類課題における EEG</h1>
+<div class="figcenter">
+<p><strong>カテゴリ分類の後頭・頭頂部電極（Oz, Pz）平均 ERP
+(実データ)</strong><br/>
+<!-- **Pz/Oz電極における EEG 波形（実データ）**<br/> -->
+<img src="figures/six_categories_Oz_linestyle.png" style="width:44%">
+<img src="figures/compare_Cz_fixed_ylim.png" style="width:44%"></p>
+</div>
+<!-- **Pz/Oz電極における EEG 波形（実データ）**<br/> -->
+<!-- **後頭・頭頂部電極（Pz, Oz）**-->
+<ul>
+<li><p>応答は試行間で高い時間的一貫性</p></li>
+<li><p>カテゴリ差は単一ピークではなく</p></li>
+<li><p><strong>時間全体にわたる分散的な変調</strong>として出現</p>
+<div class="footnote">
+
+</div></li>
+</ul>
+<strong>示唆</strong>:
+静的・時間圧縮表現では捉えられない／時間構造を入れただけでは不十分
+</div>
+</div>
+<div id="なぜ分断が解釈の失敗を招くのか" class="slide section level1">
+<h1>なぜ「分断」が解釈の失敗を招くのか</h1>
+<ul>
+<li>連結モデル（linking model, 例：Bahg et
+al. (2020)）：潜在表現から神経・行動への nonparametric
+な連結関数を学習。しかし試行単位の集約特徴に依存しがちで，時間的不確実性を連結の中核に据えない</li>
+<li>時間構造モデル（状態空間モデル，RNN，GP 潜在変数モデル, Lawrence
+(2005)）：神経信号の再構成・予測には有効だが，行動とは別段階で扱われる
+（<font color="gray">Transformer ベースの Enc/Dec モデル，Stable
+diffusion などをこの系列に含めてもよいのかも知れない</font>）</li>
+<li>確率モデルにおける不確実性：神経観測・潜在表現・行動読み出しに<strong>個別に</strong>導入されてきた。</li>
+</ul>
+<div class="figcaption">
+<p><strong>本研究の立場</strong>
+問題は<strong>アルゴリズムではなくモデル構造</strong>。時間的不確実性を<strong>単一の潜在過程</strong>に集約</p>
+</div>
+</div>
+<div id="提案確率的連結フレームワークの全体像"
+class="slide section level1">
+<h1>提案：確率的連結フレームワークの全体像</h1>
+<div class="figcenter">
+<p><img src="figures/2026jcss_model_proposed.svg" style="width:55%"></p>
+</div>
+<ul>
+<li>神経・行動は共通の潜在過程から</li>
+<li>生成推論段階でも結合事後分布を維持（変分因子を分離しない）</li>
+<li>⇒ 時間的不確実性が両者の間で一貫して伝播</li>
+</ul>
+<!-- <table style="width: 100%; border-collapse: collapse; border: none;">
+  <tr style="border: none;">
+    <td style="width: 55%; border: none; vertical-align: top;">
+      <h3>Model proposed</h4>
+        <img src="figures/2026jcss_model_proposed.svg" style="width:99%">
+    </td>
+    <td style="width: 33%; border: none; vertical-align: top;">
+
+<br/><br/>
+* 神経・行動は共通の潜在過程から
+* 生成推論段階でも結合事後分布を維持（変分因子を分離しない）
+* ⇒ 時間的不確実性が両者の間で一貫して伝播
+</td>
+  </tr>
+</table> -->
+</div>
+<div id="参照-bahg2020" class="slide section level1">
+<h1>参照 (Bahg+(2020))</h1>
+<p><br/><br/></p>
+<p><strong>生理（神経）活動と行動データをつなぐ (Bahg+,
+2020)</strong></p>
+<div class="figcenter">
+<p><img src="figures/2020Bahg_GP_fig1.svg" style="width:44%"></p>
+<div class="figcaption">
+<p><strong>心，脳，行動をつなぐ枠組み</strong><br/>
+実験情報と構造情報が脳機能の生成モデルの構造を規定する。生成モデルは，反応時間，血中酸素濃度依存反応，脳波活動など，利用可能なすべての顕在変数を共同で説明するために使用される。本論文では，潜在ガウス過程を用いて顕在変数を連結し，モデルをデータに適合させることにより，最も妥当な連結関数が現れるようにする。
+<!-- Fig. 1. Framework for connecting mind, brain, and behavior. Shown is a schematic of the joint modeling framework, where experimental information and structural information specify the structure of a generative model of brain function. The generative model is used to jointly explain all available manifest variables such as response times, blood oxygenated level-dependent response, or electroencephalogram activity. In the present article, a latent Gaussian process is used to link the manifest variables, enabling the most plausible linking function to emerge from ﬁtting the model to data.  --></p>
+</div>
+</div>
+</div>
+<div id="リンク関数とガウス過程" class="slide section level1">
+<h1>リンク関数とガウス過程</h1>
+<div class="figcenter">
+<p><img src="figures/2020Bahg_GP_fig2.svg" style="width:55%"></p>
+</div>
+<div class="figcaption">
+<p>
+<strong>ガウス過程結合モデル</strong> (Bahg+(2020), Fig. 2 )<br/> (A)
+ガウス過程同時モデルの生成機序。リンク関数は <span
+class="math inline">\(X\)</span> と表記され，認知状態カーネル <span
+class="math inline">\(K(X,X)\)</span>
+を生成し，神経データと行動データをモデル化するガウス過程の共分散関数として導入。<!-- 時間ベクトル $t$ が与えられたとき，潜在的な認知状態を記述する連結関数は，$t$ の関数として時間カーネルを持つガウス過程によってモデル化される(右上)。リンク関数は $X$ と表記され，認知状態カーネル $K(X,X)$ を生成し，神経データと行動データをモデル化するガウス過程の共分散関数として導入される(左下)。神経データの性質に応じて，変換後に $K(X,X)$ を適用することができる(例えば，fMRI データの血流動態応答関数との畳み込み)。本研究では，潜在的認知状態の各次元が，影響の重みが異なるデータの生成に寄与できるように，自動関連性決定 (ARD) を使用。ここで，カーネルパラメータは，次元ごとの長さスケールパラメータを用いて，各潜在認知次元に対するデータの感度を捉える(右下)。<br/>-->
+(B) ARD
+に基づくの特徴選択機序。スケールパラメータの大小によってペナルティ<!--長さスケールパラメータが小さいということは，2 つの入力点間の共分散がその距離によってよりペナルティを受けることを意味し，したがって入力値の違いはより重要であると解釈される(下)。一方，長さスケールパラメータを大きくすると，離れた入力点でも共分散するようになるため，入力のわずかな違いは無視できるものとして扱われる(上)。 -->
+<!-- Fig. 2. The structure of Gaussian process joint models. (A) The generative mechanism of the Gaussian process joint models. Given the time vector t, the linking function describing latent cognitive states is modeled by Gaussian processes with a temporal kernel as a function of t (top right). The linking function, denoted X, generates a cognitive state kernel K(X, X) and is introduced as the covariance function of Gaussian processes modeling neural and behavioral data (bottom left). Depending on the nature of neural data, K(X, X) can be applied after transformation (e.g., convolution with a hemodynamic response function for fMRI data). In this study, we use automatic relevance determination (ARD) (20) so that each dimension of the latent cognitive state can contribute to the generation of data with different weights of inﬂuence. Here, kernel parameters capture sensitivity of data to each latent cognitive dimension using dimension-wise length-scale parameters (bottom right). (B) Details of the ARD-based feature selection mechanism. A small length-scale parameter means that the covariance between two input points is more penalized by their distance and therefore differences in the input values are interpreted as more important (bottom). Meanwhile, a greater length-scale parameter can make even distant input points covary and therefore minor differences in the input are treated as negligible (top).  -->
+</p>
+</div>
+</div>
+<div id="核となる定式化-1潜在時間過程" class="slide section level1">
+<h1>核となる定式化 (1)：潜在時間過程</h1>
+<p><br/><br/><br></p>
+<div
+style="width:88%; margin: auto; text-align: center; background-color: #f9f9f9; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+<p><strong>潜在時間過程</strong></p>
+<p><span class="math display">\[z^{(d)}_{1:T} \sim
+\mathcal{N}(\mathbf{0}, K_{\mathrm{time}})\]</span></p>
+</div>
+<ul>
+<li>各試行に対し時刻 <span class="math inline">\(t=1,\dots,T\)</span>
+の潜在状態 <span class="math inline">\(\mathbf{z}_t \in
+\mathbb{R}^D\)</span> を導入</li>
+<li><span
+class="math inline">\(K_{\mathrm{time}}\)</span>：時間カーネルにより定まる共分散行列</li>
+<li><strong>時間相関と時間的不確実性は，すべてこの潜在過程に集約される</strong></li>
+<li>観測ノイズ側には時間構造を持たせない（図1の滑らかな波形構造を反映）</li>
+</ul>
+</div>
+<div id="核となる定式化-2初期化関数" class="slide section level1">
+<h1>核となる定式化 (2)：初期化関数</h1>
+<p><br/><br/><br></p>
+<div
+style="width:88%; margin: auto; text-align: center; background-color: #f9f9f9; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+<p><strong>刺激-潜在 初期化関数</strong></p>
+<p><span class="math display">\[\mathbf{z}_1 = g(\mathbf{s}_n), \qquad g
+\sim \mathcal{GP}(0, k_{\mathrm{stim}})\]</span></p>
+</div>
+<ul>
+<li>刺激特徴 <span class="math inline">\(\mathbf{s}_n\)</span>
+は潜在過程の<strong>初期状態</strong>に作用</li>
+<li><span
+class="math inline">\(g\)</span>：刺激空間から潜在状態への対応（ノンパラメトリック）</li>
+<li>表象類似性に関する不確実性を潜在過程に導入</li>
+<li>神経データモデル（<span class="math inline">\(\mathbf{e}_t =
+W\mathbf{z}_t+\boldsymbol{\epsilon}_t\)</span>）・行動データモデル（判断／反応時間）は，いずれもこの
+<span class="math inline">\(\mathbf{z}_t\)</span>
+を共有（詳細は補足スライド）</li>
+</ul>
+<div class="footnote">
+<p><strong>用語注記</strong>: Bahg et al. (2020) の「連結関数（linking
+function）」は<strong>潜在表現→神経・行動</strong>への写像。本研究の初期化関数
+<span class="math inline">\(g\)</span>
+は<strong>刺激→潜在</strong>への写像であり，役割が異なる。</p>
+</div>
+</div>
+<div id="核となる定式化-3推論と-elbo-による統一の維持"
+class="slide section level1">
+<h1>核となる定式化 (3)：推論と ELBO による統一の維持</h1>
+<p><br/><br/><br></p>
+<div
+style="width:88%; margin: auto; text-align: center; background-color: #f9f9f9; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+<p><strong>ELBO（証拠下限）</strong></p>
+<p><span class="math display">\[\mathcal{L} = \mathbb{E}_{q}\!\left[\log
+p(\mathbf{e},y,r \mid \mathbf{z})\right] -
+\mathrm{KL}\!\left(q(\mathbf{z}) \,\|\,
+p(\mathbf{z})\right)\]</span></p>
+</div>
+<ul>
+<li>神経成分・行動成分に<strong>個別の変分因子を導入しない</strong></li>
+<li>すべての観測値が<strong>同一の潜在過程</strong>を条件づけ</li>
+<li>⇒ 時間的不確実性は <span
+class="math inline">\(p(\mathbf{z})\)</span>（KL
+項）にのみ現れ，推論段階でも統一が維持される</li>
+<li>検証操作：時間カーネルを除去し潜在状態を時刻ごとに独立にするアブレーション<!--（3.5節）--></li>
+</ul>
+</div>
+<div id="予測される結果パターン仮説" class="slide section level1">
+<h1>予測される結果パターン（仮説）</h1>
+<blockquote>
+<p><strong>注：</strong>
+実データ適用による実証結果ではなく，<strong>モデル構造から導かれる予測パターン</strong>。</p>
+</blockquote>
+<div class="figcenter">
+<p><img src="figures/fig2_top_AB.png" style="width:66%"></p>
+<div class="figcaption">
+<ul>
+<li><strong>A</strong> — EEG応答はカテゴリ差が時間全体に分散（図 1
+の実データ観察の要約）</li>
+<li><strong>B</strong> —
+<strong>失敗①：時間圧縮モデル</strong>：カテゴリ解読は可能でも，予測RTと観測RTの対応は弱い（<span
+class="math inline">\(r \approx 0.10\)</span>）</li>
+</ul>
+</div>
+</div>
+</div>
+<div id="予測される結果パターン仮説2" class="slide section level1">
+<h1>予測される結果パターン（仮説）(2)</h1>
+<div class="figcenter">
+<p><img src="figures/fig2_bottom_CD.png" style="width:66%"></p>
+<div class="figcaption">
+<ul>
+<li><p><strong>C</strong> —
+<strong>失敗②：時間考慮だが不確実性分断モデル</strong>：潜在軌跡は行動と無関係に恣意的ドリフト</p></li>
+<li><p><strong>D</strong> —
+<strong>提案モデル</strong>：潜在不確実性が時間とともに増大し，<strong>RTと単調に対応</strong></p></li>
+<li><p>時間構造の導入 <em>だけ</em>（B→C）では不十分。
+<strong>不確実性の統一</strong>（→D）が脳-行動対応回復の必要条件。</p></li>
+</ul>
+</div>
+</div>
+<!-- 
+## 予測パターンの解説：A → B → C → D
+
+- **A** — EEG応答はカテゴリ差が時間全体に分散（図1の実データ観察の要約）
+- **B** — **失敗①：時間圧縮モデル**：カテゴリ解読は可能でも，予測RTと観測RTの対応は弱い（$r \approx 0.10$）
+- **C** — **失敗②：時間考慮だが不確実性分断モデル**：潜在軌跡は行動と無関係に恣意的ドリフト
+- **D** — **提案モデル**：潜在不確実性が時間とともに増大し，**RTと単調に対応**
+
+> **予測の核心**
+> 時間構造の導入*だけ*（B→C）では不十分。**不確実性の統一**（→D）が脳-行動対応回復の必要条件。 -->
+<!-- # Karapetian+(2023) データ
+
+<div class="figcenter">
+<img src="figures/2024Karpetian_stim.svg" style="width:55%">
+<img src="figures/2023Karapetian_fig1c.png" style="width:22%">
+</div> -->
+</div>
+<div id="データ" class="slide section level1">
+<h1>データ</h1>
+<!-- - 全頭電極：53 電極が全 29 名で共通（60 電極中、一部被験者での欠測により 7 電極除外） -->
+<ul>
+<li>正中線 6 電極（Oz, POz, Pz, Cz, FCz, AFz）：全 29
+名で共通して存在</li>
+<li>刺激: 60 種類の場面画像（manmade/natural の二値分類課題）</li>
+<li>有効被験者：29名（被験者 10，27 を除く）</li>
+<li>共有試行数：20 試行/(被験者,シーン)</li>
+<li>除外セル：(被験者 15, シーン 47)、(被験者 25, シーン 38) の 2
+件</li>
+<li>EEG-RT 対応の整合性：29/29名（全頭・正中線両方）
+<!-- - タスク間（分類課題・注意逸らし課題）での電極集合は、一部被験者で不一致（被験者 14、被験者23） --></li>
+</ul>
+<!-- 
+---
+
+## カテゴリ分類の正中線 6 電極における平均 ERP
+
+<div class="figcenter">
+<img src="figures/six_categories_midline_labeled.png" style="width:77%">
+<img src="2023Karpatian_simulation.png" style="width:49%">
+</div> -->
+<!-- ---
+## Topography by task and category
+
+<div class="figcenter">
+<img src="figures/topo_by_task_fixed.png" style="width:44%">
+<img src="figures/topo_by_category.png" style="width:44%">
+</div>   -->
+</div>
+<div id="held-out-検証結果" class="slide section level1">
+<h1>Held-out 検証結果</h1>
+<div class="figcenter">
+<p><img src="figures/gplvm6_heldout_verified.png" style="width:88%"></p>
+</div>
+<!-- # Held-out 検証結果
+
+<img src="figures/gplvm_heldout_verified.png" style="width:88%"> -->
+</div>
+<div id="正中線-6-電極のカテゴリ分類結果" class="slide section level1">
+<h1>正中線 6 電極のカテゴリ分類結果</h1>
+<div class="figcenter">
+<p><img src="figures/gpr_midline_6cat.png" style="width:33%">
+<img src="figures/gpr_midline_2cat.png" style="width:33%"></p>
+</div>
+</div>
+<div id="行動データ予測" class="slide section level1">
+<h1>行動データ予測</h1>
+<div class="figcenter">
+<p><img src="figures/plot_group_latent_rt_correlation.png" style="width:66%"></p>
+</div>
+<!-- <img src="figures/natural_vs_manmade_Oz.png" style="width:49%">
+<img src="figures/natural_vs_manmade_Oz_negup.png" style="width:49%"> -->
+</div>
+<div id="まとめ" class="slide section level1">
+<h1>まとめ</h1>
+<ul>
+<li>神経活動と行動を統一的に説明するには，<strong>時間的不確実性を単一の潜在過程に集約する</strong>ことが構造的条件であると論じた</li>
+<li>潜在時間過程（GP事前分布）＋初期化関数＋結合事後分布による確率的フレームワークを提案</li>
+<li>時間圧縮モデル・不確実性分断モデルのいずれも脳-行動対応を回復できないと予測される</li>
+<li>統一モデルのみが，EEG時系列変動と反応時間変動の対応を回復すると予測される</li>
+</ul>
+</div>
+<div id="今後の課題" class="slide section level1">
+<h1>今後の課題</h1>
+<ul>
+<li><strong>最優先</strong>：提案モデルおよび2種のベースラインを実データ（場面分類課題のEEG・行動データ）に適合し，本発表の予測パターンを実証的に検証する</li>
+<li>時間カーネル除去アブレーションによる必要性の検証</li>
+<li>カーネル選択（Matérn
+等）・誘導入力数などハイパーパラメータ感度の検討</li>
+<li>他の行動課題・他の神経指標（fMRI等）への一般化可能性の検討</li>
+</ul>
+</div>
+<div id="参考文献" class="slide section level1">
+<h1>参考文献</h1>
+<p><br/><br/></p>
+<ol style="list-style-type: decimal">
+<li>Karapetian, A., Boyanova, A., Pandaram, M., Obermayer, K.,
+Kietzmann, T. C., &amp; Cichy, R. M. (2023). Empiric ally Identifying
+and Computationally Modeling the Brain–Behavior Relationship for Human
+Scene Categorization. Journal of Cognitive Neuroscience*, 35(11),
+1879–1897.</li>
+<li>Lawrence, N. D. (2005). Probabilistic Non-linear Principal Component
+Analysis with Gaussian Process Latent Variable Models. <em>Journal of
+Machine Learning Research</em>, 6, 1783–1816.</li>
+<li>Bahg, G., Evans, D. G., Galdo, M., &amp; Turner, B. M. (2020).
+Gaussian process linking functions for mind, bra in, and behavior.
+<em>Proceedings of the National Academy of Sciences</em>, 117(47),
+29398–29406.</li>
+</ol>
+</div>
+<div id="終わり" class="slide section level1">
+<h1>終わり</h1>
+<p><br/><br/> <br/><br/> <br/><br/></p>
+<div id="ご清聴ありがとうございました"
+style="text-align: center; font-size: 1.2em; margin-top: 20px;vertical-align: middle;">
+<h3>ご清聴ありがとうございました</h3>
+</div>
+<p><br/><br/> <br/><br/></p>
+<div style="text-align: center; margin-top: 10px;">
+<p>Any questions and comments? Please contact: <br/>
+asakawa@ieee.org</p>
+</div>
+</div>
+<div id="kf-trajectory-対立モデル" class="slide section level1">
+<h1>KF trajectory 対立モデル</h1>
+<div class="figcenter">
+<p><img src="figures/traj_test.png" style="width:55%"></p>
+</div>
+<!-- <img src="figures/topo_six_categories_midline.png"  style="width:49%"> -->
+</div>
+<div id="a.-gpjm-1-リンク関数とガウス過程" class="slide section level1">
+<h1>A. GPJM (1) リンク関数とガウス過程</h1>
+<h3
+id="ガウス過程同時モデル-gpjm-gaussian-process-joint-models">ガウス過程同時モデル
+(GPJM: Gaussian Process Joint Models)</h3>
+<ul>
+<li>ガウス過程 (GP)
+を使って，観測された神経データと行動データの基礎にある認知状態を表す潜在変数をモデル化</li>
+<li>ガウス過程同時モデル (GPJM: Gaussian Process Joint Model)
+の枠組みは，共分散ベースのリンク関数の時間的かつノンパラメトリックな拡張
+<!--とみなすことができる (8,14)。ガウス過程は，様々な統計的問題や機械学習問題に有効であることが証明されている。これには fMRI 解析の問題も含まれる (16,17)。 本節では，ガウス過程と GPJM について簡単に紹介する。-->
+<!--To allow for ﬂexibility in the linking function within the joint modeling approach, we use a Gaussian process (GP) to model the latent variables that represent the cognitive states underlying observed neural and behavioral data. In so doing, this Gaussian process joint modeling (GPJM) framework can be viewed as a temporal and nonparametric extension of the covariance-based linking function (8,14). Gaussian processes have proved effective on a variety of statistical and machine-learning problems, including problems in fMRI analyses (16,17). In this section, we provide a brief conceptual introduction to Gaussian processes and the GPJM. --></li>
+</ul>
+<!-- <div class="figcenter">
+<img src="figures/2020Bahg_GP_fig2.svg" style="width: 77%;">
+</div>
+<div class="figcaption"><p> -->
+<!-- **図 2. ガウス過程結合モデルの構造**<br/> -->
+<!-- (A) ガウス過程同時モデルの生成機序。
+時間ベクトル $t$ が与えられたとき，潜在的な認知状態を記述する連結関数は，$t$ の関数として時間カーネルを持つガウス過程によってモデル化される(右上)。リンク関数は $X$ と表記され，認知状態カーネル $K(X,X)$ を生成し，神経データと行動データをモデル化するガウス過程の共分散関数として導入される(左下)。神経データの性質に応じて，変換後に $K(X,X)$ を適用することができる(例えば，fMRI データの血流動態応答関数との畳み込み)。本研究では，潜在的認知状態の各次元が，影響の重みが異なるデータの生成に寄与できるように，自動関連性決定 (ARD) (20)を使用する。ここで，カーネルパラメータは，次元ごとの長さスケールパラメータを用いて，各潜在認知次元に対するデータの感度を捉える(右下)。<br/> -->
+<!-- (B) ARD に基づくの特徴選択機序の詳細。長さスケールパラメータが小さいということは，2 つの入力点間の共分散がその距離によってよりペナルティを受けることを意味し，したがって入力値の違いはより重要であると解釈される(下)。一方，長さスケールパラメータを大きくすると，離れた入力点でも共分散するようになるため，入力のわずかな違いは無視できるものとして扱われる(上)。 -->
+<!-- Fig. 2. The structure of Gaussian process joint models.
+(A) The generative mechanism of the Gaussian process joint models. Given the time vector t, the linking function describing latent cognitive states is modeled by Gaussian processes with a temporal kernel as a function of t (top right). The linking function, denoted X, generates a cognitive state kernel K(X, X) and is introduced as the covariance function of Gaussian processes modeling neural and behavioral data (bottom left). Depending on the nature of neural data, K(X, X) can be applied after transformation (e.g., convolution with a hemodynamic response function for fMRI data). In this study, we use automatic relevance determination (ARD) (20) so that each dimension of the latent cognitive state can contribute to the generation of data with different weights of inﬂuence. Here, kernel parameters capture sensitivity of data to each latent cognitive dimension using dimension-wise length-scale parameters (bottom right). (B) Details of the ARD-based feature selection mechanism. A small length-scale parameter means that the covariance between two input points is more penalized by their distance and therefore differences in the input values are interpreted as more important (bottom). Meanwhile, a greater length-scale parameter can make even distant input points covary and therefore minor differences in the input are treated as negligible (top).
+</p></div>-->
+<!--## ガウス過程同時モデル<!-- ## Gaussian Process Joint Models. -->
+<!-- GPJM は，脳と行動の相互性を考慮したベイズ同時モデリングアプローチ (9,11-14,21) の動機を受け継いでいる。カーネル分散とノイズの多い観測値分散の混同を避けるため，後者を「観測値ノイズ」，前者を「分散」と呼ぶ。 -->
+<!-- 認知過程の理論的・機械論的説明に情報を提供する。しかし，GPJM の枠組みでは，時間情報を横断して折りたたむことで，神経尺度と行動尺度の関係を要約するのではなく，-->
+<ul>
+<li>神経データと行動データの両方を同時に支配する潜在的な時間ダイナミクスを学習<!--することを目指している。-->
+<!--GPJM フレームワークは，ガウス過程潜在変数モデル (GPLVM) とその階層的拡張(22-25)に基づいている。GPLVM は多くの機械学習アプリケーションで成功裏に使用されている (26-31)。 -->
+<!--GPJMs inherit the motivation of Bayesian joint modeling approaches accounting for brain– behavior reciprocity (9,11–14,21): imposing common statistical constraints for both neural and behavioral data when  To avoid confusion between the kernel variance and the variance of the noisy observations, we refer to the latter as “observation noise” and the former as “variance.” informing theoretical and mechanistic explanations of cognitive processes. However, instead of summarizing the relationship between neural and behavioral measures by collapsing across temporal information, the GPJM framework aims to learn latent temporal dynamics that simultaneously govern both neural and behavioral data. The GPJM framework is based on Gaussian process latent variable models (GPLVMs) and their hierarchical extensions (22–25), which pursue commonly shared latent representations across simultaneous observations from multiple measurement sources. GPLVMs have been successfully used in many machine-learning applications (26–31).  --></li>
+</ul>
+<!--神経データと行動データの同時モデルは，-->
+</div>
+<div id="a.-gpjm-の-3-要素" class="slide section level1">
+<h1>A. GPJM の 3 要素</h1>
+<ol style="list-style-type: decimal">
+<li>神経下位モデル，</li>
+<li>行動下位デル，および</li>
+<li>リンク関数: 神経データと行動データの生成過程を制約 <span
+class="math inline">\(X\sim\mathcal{N}(\mathbf{0}, k_T(t,
+t_0)+\sigma_T^2 I)\)</span></li>
+</ol>
+<!--図 2 に示すように，GPJM では，-->
+<!-- GP 事前分布を持つ潜在変数 $X$ によって，神経データと行動データの生成過程を制約するリンク関数 $X\sim\mathcal{N}(\mathbf{0}, k_T(t, t_0)+\sigma_T^2 I)$ が有効化
+される。-->
+<p>ここで，<span class="math inline">\(\mathbf{0}\)</span>
+はすべてゼロの列ベクトル，<span class="math inline">\(k_T(t,
+t^{\prime})\)</span> は長さ <span class="math inline">\(T\)</span>
+の時間ベクトル <span
+class="math inline">\(\mb{t}=(t_1,\ldots,t_T)^{\prime}\)</span>
+で定義されるカーネル，<span class="math inline">\(\sigma_T^2\)</span>
+はノイズパラメータ
+<!--として設定される。例えば，RBF カーネルは次のように定義される。 -->
+<!-- Joint models of neural and behavioral data consist of three components: a neural submodel, a behavioral submodel, and a linking function. As illustrated in Fig. 2, in GPJM a latent variable X with a GP prior enables a linking function that constrains the generative process for neural and behavioral data, $X\sim\mathcal{N}(\mathbf{0}, k_T(t, t_0)+\sigma_T^2 I)$, where $\mathbf{0}$ is a column vector with all zeros, $k_T(t, t^{\prime)$ is a kernel deﬁned by a time vector $\mb{t}=(t_1,\ldots,t_T)^{\prime}$ of length $T$, and $\sigma_T^2$ is set as a noise parameter. For example, an RBF kernel is deﬁned as  -->
+<span class="math display">\[\tag{5}
+k_T\of{\mb{t},\mb{t}^{\prime}}=\left[s_{t}^{2}\exp\left(-\frac{(t_i-t_j)^{2}}{2l_{t}^{2}}\right)\right]_{ij},
+\]</span> ここで，<span
+class="math inline">\(i,j\in{1,2,\ldots,T}\)</span>, <span
+class="math inline">\(s_t\)</span>, <span
+class="math inline">\(l_t\)</span> はそれぞれ RBF
+カーネルのハイパーパラメータ(分散と長さのスケール)
+<!--である。理想的には，潜在認知ダイナミクスはノイズフリーとみなせる。ここでは，$\sigma_{T}^{2}=10^{−6}$ となるような最小限の制約を与えることにした。 <!-- where $i,j\in{1,2,\ldots,T}$, and $s_t$ and $l_t$ are the hyperparameters of the RBF kernel (variance and length scale, respectively). Ideally, the latent cognitive dynamics could be considered noise-free. Here we decided to give a minimal constraint such that $\sigma_{T}^{2}=10^{−6}$.--></p>
+</div>
+<div id="a.-gpjm-2-神経部" class="slide section level1">
+<h1>A. GPJM (2) 神経部</h1>
+<ul>
+<li>潜在認知ダイナミクス <span class="math inline">\(\mb{X}\)</span>
+が与えられた場合，神経部モデルはハイパーレベルの潜在ダイナミクスと神経データとの関係を記述
+<!--する。具体的には，GPJM の神経部分モデルは，神経データが RBF カーネル $K_N\of{\mb{X},\mb{X}}$ を持つガウス過程によって記述されると仮定する。-->
+<!--Given the latent cognitive dynamics X , a neural submodel describes the relationship between the latent dynamics at the hyperlevel and the neural data. Speciﬁcally, a neural submodel of the GPJM assumes that the neural data are described by a Gaussian process with an RBF kernel $K_N(X,X)$,  --></li>
+</ul>
+<p><span class="math display">\[\tag{6}\begin{aligned}
+\mb{Y}_{N}         &amp;\sim
+\mathcal{N}\of{\mb{0},K_{N}\of{\mb{X},\mb{X}}
++\sigma_{N}^{2}\mb{I}}  \hspace{7mm}\text{ and }\\ \\
+K_{N}\of{\mb{X},\mb{X}}
+&amp;=   \left[s_{N}^{2}\exp\left(-\frac{(x_i-x_j)^{2}}{2l_{N}^{2}}\right)\right]_{ij}\\
+\end{aligned}\]</span></p>
+<!-- $$\tag{6}\begin{aligned}
+Y_N       &\sim\mathcal{N}(\mb{0},K_N(X,X)+\sigma_{N}^{2}I&, \text{ and }\\
+K_N (X,X) &=\left[s_{N}^{2}\exp\left(-\frac{(x_i-x_j)^{2}}{2l_{N}^{2}}\right)\right]_{ij}
+\end{aligned}$$ -->
+<p>ここで，<span class="math inline">\(x_k(k\in\{1,\ldots,T\})\)</span>
+は <span class="math inline">\(X\)</span> の <span
+class="math inline">\(k\)</span> 番目の行を示し，<span
+class="math inline">\(s_N\)</span> と<span
+class="math inline">\(l_N\)</span> は RBF
+カーネルのハイパーパラメータ(それぞれ分散と長さのスケール)
+<!--である。時間ダイナミクスカーネル $K_N(X,X)$ は，神経データの性質に応じて追加の調整が必要であることに注意 (GPJM および Technical Issues in Brain–Behavior Modeling)。$Y_N$ の残留ノイズを捕捉するために，ノイズパラメータ $\sigma_N^2$ は単位行列 $I$ をスケーリングする。-->
+<!-- where $x_k(k\in\{1,\ldots,T\})$ indicates the $k$_th row of $X$, and $s_N$ and $l_N$ are the hyperparameters of the RBF kernel (variance and length scale, respectively). Note that the temporal dynamics kernel $K_N(X,X)$ requires additional adjustments depending on the nature of the neural data (GPJM and Technical Issues in Brain– Behavior Modeling). To capture the residual noise in $Y_N$, a noise parameter $\sigma_N^2$ scales an identity matrix $I$. --></p>
+</div>
+<div id="a.-gpjm-3-行動部" class="slide section level1">
+<h1>A. GPJM (3) 行動部</h1>
+<!--行動部分モデルは，-->
+<ul>
+<li><p>認知ダイナミクスがどのように行動反応を生み出すかを形式的に記述。<!--典型的な同時モデル応用では，認知モデルは意思決定過程の基礎となる計算を記述するために使用される。しかしながら，本研究では，行動データ生成過程の根底にある計算については考慮せず，認知ダイナミクスから導かれるジョイスティックの連続的な軌跡を記述するための統計モデルとしてガウス過程を用いることにした。本研究では，行動下位モデルに Matern 1/2 カーネルを用いた時間的ダイナミクスを組み込んでいる。-->
+<!--A behavioral submodel provides a formal description of how cognitive dynamics produce behavioral responses. In typical joint modeling applications, cognitive models are used to describe the computations underlying decision processes. However, for this particular study we chose to remain agnostic about the computations that underlie the behavioral data generating process and instead use a Gaussian process as a statistical model to describe the continuous joystick trajectories, derived from the cognitive dynamics. For our purposes, the behavioral submodel incorporates the temporal dynamics using a Matern 1/2 kernel,  -->
+<span class="math display">\[\tag{7}\begin{aligned}
+Y_N       &amp;\sim\mathcal{N}\of{\mb{0},K_N\of{\bs{X},\bs{X}}+\sigma_{N}^{2}\mb{I}}&amp;,
+\text{ and }\\
+K_N\of{\bs{X},\bs{X}}
+&amp;=\left[s_{N}^{2}\exp\left(-\frac{\left\|x_i-x_j\right\|^{2}}{l_{B}}\right)\right]_{ij}
+\end{aligned}\]</span></p></li>
+<li><p><span class="math inline">\(\left\|\cdot\right\|\)</span>
+はベクトルノルム，<span class="math inline">\(s_B\)</span> と <span
+class="math inline">\(l_B\)</span> はそれぞれ Matern 1/2
+カーネルのハイパーパラメータ(分散と長さスケール)
+<!--。神経データと同様に，$Y_B$ の残差誤差はノイズパラメータ $\sigma_B^2$ によって考慮される。-->
+<!-- where $\left\|a\right\|$ means the norm or length of the vector $a$, and $s_B$ and $l_B$ are the hyperparameters of the Matern 1/2 kernel (variance and length scale, respectively). As in the neural data, residual error in $Y_B$ is accounted for by the noise parameter $\sigma_B^2$.--></p></li>
+<li><p>式 (6) と式 (7) とおいて，長さスケールパラメータ <span
+class="math inline">\(l_N\)</span> と <span
+class="math inline">\(l_B\)</span>
+は入力点の対間の距離をスケールし，それらの共分散を制御
+<!--する。図 2B は長さスケールパラメータの役割を示している。長さスケールパラメータが大きい場合，2 つの入力点間の共分散はそれらの距離によって弱くペナルティを受ける。したがって，長さスケールパラメータが大きい場合，離れた点の対は共分散し，サンプルされた関数は入力値間で比較的一定となる(図 2B)。対照的に，長さスケールパラメータが小さい場合，近くの入力点のみが共分散し，離れた点は無相関となる。--></p></li>
+<li><p>自動関連性判定(ARD)<!--(20) は，この考え方を-->:
+上記を各潜在入力に拡張。次元ごとに長さスケールパラメータを 1
+つ割り当てる。</p></li>
+<li><p>行動部分モデルと神経部分モデルのカーネルに ARD
+を適用することで，GPJM
+は各次元がデータ生成過程にどの程度寄与しているか，言い換えれば，データの文脈における潜在入力の関連性を学習
+<!--できる (図 2A 右下)。-->
+<!--In Eqs. 6 and 7, length-scale parameters lN and lB scale the distance between pairs of input points and control their covariance. Fig. 2B illustrates the role of length-scale parameters: When the length-scale parameter is large, the covariance between two input points is weakly penalized by the distance between them. Hence, large length-scale parameters allow distant pairs of points to covary and make sampled functions relatively constant across input values (Fig. 2B). By contrast, when the length-scale parameter is small, only nearby input points can covary whereas distal points are uncorrelated. Automatic relevance determination (ARD) (20) extends this idea to each latent input by assigning one length-scale parameter per dimension. By applying ARD to the kernels of the behavioral and neural submodels, the GPJM can learn how much each dimension contributes to the data generation process, in other words, the relevance of the latent input in the context of the data (Fig. 2A, bottom right).  --></p></li>
+</ul>
+<!-- **GPJM と脳行動モデリングにおける技術的課題**
+同時モデル手法における主要な課題の一つは，神経データと行動データ間の課題関連タイムラインの不一致である。この問題は，神経反応と実験イベントの間に血行動態の遅れが生じるため，fMRI 実験データにモデルを適用する場合に特に顕著となる。血行動態活動は，反応の遅延増加(Bahg らによると，イベント(刺激提示など)から約 5～6 秒後に最大値に達し，神経反応が緩やかに減少し，最終的に神経反応がベースラインを下回り，その後ベースライン状態に戻る)を特徴とする。この時間的プロファイルのため，血行動態の遅れは神経活動の正確な時間的プロファイルを不明瞭にする。 -->
+<!-- **GPJM and Technical Issues in Brain–Behavior Modeling**.
+One of the major issues in joint modeling approaches is the mismatch of the task-related timeline between neural and behavioral data. This problem is more salient when applying the model to data from fMRI experiments due to the hemodynamic lag between the neural response and the experimental event. Hemodynamic activities are characterized by a delayed increase in response, attaining Bahg et al. a maximum value approximately 5–6 s after an event (e.g., stimulus presentation), a slow decrease in the neural response, and ﬁnally a drop in the neural response below the baseline, followed by a recovery to a baseline state. Because of this temporal proﬁle, the hemodynamic lag obscures precise temporal proﬁles of neural activity. -->
+<!-- 脳内の基礎的な神経活動と血行動態との相互作用は，典型的には，神経活動と血行動態応答関数 (HRF: hemodynamic response funcition) の畳み込みによってモデル化され，fMRI データの一般線形モデル解析を容易にする(32)。初期の同時モデル手法では，この仮定を利用し，イベントワイズ神経活動推定値(33)を用いて神経活動の試行レベルの要約を作成した(12,13)。 -->
+<!-- The interaction between underlying neural activities and hemodynamics in the brain is typically modeled by convolving neural activations with a hemodynamic response function (HRF), which facilitates general linear model analyses of fMRI data (32). Early joint modeling approaches have taken advantage of this assumption and used event-wise neural activation estimates (33) for trial-level summaries of neural activity (12, 13).  -->
+<!-- ガウス過程の枠組みにおいて，時間的に遅れた畳み込み神経信号を表現する一つの方法は，GP カーネルを二次関数(本稿では HRF)と畳み込むことである。このアプローチは，ガウス過程と別の関数との畳み込みが別のガウス過程であるという事実から正当化される(34–36)。GPJM では，HRF と畳み込んだカーネルを神経部分モデルの主要構成要素として使用する。ここで，結果として得られるカーネルが血行動態の遅れを具体化するため，潜在的な認知ダイナミクスは実時間の神経活動と比較的よく一致すると予想される。 -->
+<!--In the Gaussian process framework, one way to enforce temporally lagged, convolved neural signals is to convolve the GP kernel with a secondary function—an HRF in our case. This approach is justiﬁed from the fact that convolution of a Gaussian process with another function is another Gaussian process (34–36). In the GPJM, we use a kernel convolved with an HRF as a key component of the neural submodel. Here, the latent cognitive dynamics are expected to be relatively well aligned to the real-time neural activity because the resulting kernel instantiates hemodynamic lag.  -->
+<!-- 血行動態の遅れを例示するために，標準的な二重ガンマ HRF を使用する。 -->
+<!-- To instantiate hemodynamic lag, we use the canonical double-gamma HRF,  -->
+<!-- $$\tag{8}
+h(t)=\frac{t^{a_{1}-1}b_{1}^{a_{1}}\exp(-b_{1}t)}{\Gamma(a_{1})}-c\frac{t^{a_{2}-1}b_{2}^{b_{2}}\exp(-b_{2}t)}{\Gamma(a_{2})},
+$$
+ここで，$t$ は時間，$\Gamma(x)=(x−1)!$ はガンマ関数を表す。HRFの形状パラメータの推定は理論的には可能であるが，ここでは Glover (37)による先行研究に基づき，脳解析ソフトウェアパッケージで一般的に用いられる値($a_1=6,a_2=16,b_1=b_2=1,c=1/6$)に固定することで，標準的な形状を用いる。 -->
+<!-- where $t$ represents time, and $\Gamma(x)=(x−1)!$ is the gamma function. Although estimating shape parameters of the HRF is theoretically possible, here we rely on the canonical shape by ﬁxing the shape parameters to values based on previous work by Glover (37) and commonly used in brain analysis software packages: $a_1=6,a_2=16,b_1=b_2=1,c=1/6$. -->
+<!-- 同時モデル法におけるもう一つの方法論的課題は，神経データに妥当な時空間制約を適用することである。計算の便宜上，従来の同時モデル法では，関心領域 (ROI) 間の統計的独立性を仮定してきた(例えば，文献 11 および 12)。しかし，これは脳の構造的および機能的連結性を考慮すると明らかな限界がある。理想的な統計的表現は，空間的依存性(例えば，近傍のよく連結された ROI は相関する)と時間的依存性(例えば，ある ROI のある時点の活動は，他の「下流」ROI の後の時点の活動に影響を及ぼす)の両方を ROI 間に組み込むものである。これらの制約を具体化するために，空間カーネル $k_S(s,s_0)$ と時間カーネル $k_T(t,t^{\prime})$ をそれぞれ定義し，クロネッカー積(例えば，文献 38–40)を用いてこれらを組み合わせる。 -->
+<!--Another methodological issue in joint modeling approaches is applying plausible spatiotemporal constraints on the neural data. For computational convenience, previous joint modeling applications have assumed statistical independence between regions of interest (ROIs) (e.g., refs. 11 and 12), which has clear limitations given the structural and functional connectivity of the brain. An ideal statistical representation would incorporate both spatial (e.g., nearby and well-connected ROIs should correlate) and temporal (e.g., activity at one time point in one ROI should affect activity at later time points in other, “downstream” ROIs) dependencies among ROIs. To instantiate these constraints, we separately deﬁne kernels for space $k_S(s,s_0) and time $k_T(t,t^{\prime})$ and combine them using the Kronecker product (e.g., refs. 38–40) such that  -->
+<!-- $$\tag{9}
+\text{vec}(Y_N)\sim\mathcal{N}(\mb{0},k_S(\mb{s},\mb{s}^{\prime})\otimes k_T(\mb{t},\mb{t}^{\prime}),
+$$
+ここで，$Y_N$ は $M$ 個の測定値と $V$ 個のボクセル(または ROI)を持つ $(M\times V)$ 行列であり，$\text{vec}(M)$ は行列 $M$ の列を単一の列ベクトルとして積み重ねるベクトル化演算子を表し，$\otimes$ はクロネッカー積演算子である。クロネッカー積を用いる際には，空間と時間は神経ダイナミクスに独立した影響を与えるものの，神経データをモデル化する際にそれらの結合が適切に強制されると仮定している。データの空間的側面と時間的側面が独立していると仮定できない場合，非分離カーネルは有用な代替選択肢となる (例えば，文献 41)。 -->
+<!-- where $Y_N$ is a $(M\times V)$ matrix with $M$ measurements and $V$ voxels (or ROIs), $\text{vec}(M)$ represents a vectorization operator stacking columns of a matrix $M$ as a single column vector, and $\otimes$ is the Kronecker-product operator. In using the Kronecker product, we are assuming that although space and time have independent inﬂuences on the neural dynamics, their conjunction can be appropriately enforced when modeling the neural data. When we cannot assume independence between the spatial and temporal aspects of our data, nonseparable kernels are useful alternative options (e.g., ref. 41). -->
+<!-- 以下の 2 つの節では，神経指標と行動指標を結び付けるリンク関数としてのガウス過程の可能性を 2 つの方法で検証する。まず，クロネッカー積法を用いたシミュレーション例において，時空間ダイナミクスを正しく復元できるかどうかを検証する。次に，被験者に動作の一貫性に関する継続的な報告を求める実際の fMRI 実験のデータに GPJM を適用する。 -->
+<!--In the following two sections, we examine the potential of Gaussian processes as a linking function connecting neural and behavioral measures in two ways. First, we examine our ability to correctly recover the spatiotemporal dynamics in a simulated example using the Kronecker-product method. Next, we apply our GPJM to data from a real fMRI experiment in which subjects are asked to provide a continuous report of motion coherence.  -->
+</div>
+<div id="a.-ard-automatic-relevance-determination"
+class="slide section level1">
+<h1>A. ARD (Automatic Relevance Determination)</h1>
+<ul>
+<li>潜在状態 <span class="math inline">\(\mb{X}\)</span>
+の各次元が、神経データと行動データに 異なる影響 を与える</li>
+<li>Length scale が 大きい次元 = その次元は重要ではない</li>
+<li>Length scale が 小さい次元 = その次元は重要</li>
+</ul>
+<ol style="list-style-type: decimal">
+<li>: 共通潜在表現 (Shared latent representation):
+神経データと行動データが 同じ潜在状態 <span
+class="math inline">\(\mb{X}\)</span> から生成される
+これにより、脳と行動の対応関係を学習</li>
+<li>異なるダイナミクスのモデル化: RBF kernel (neural) vs Matérn 1/2
+kernel (behavior) 神経の滑らかな変化 vs 行動の急激な遷移</li>
+<li>ARD による解釈可能性: 潜在次元のうち、どれが重要かを自動選択
+「認知のどの側面が脳/行動を駆動するか」を明らかにする</li>
+</ol>
+</div>
+<div id="補足スライド-対立モデル-gp-線形射影-神経データモデル"
+class="slide section level1">
+<h1>補足スライド 対立モデル GP 線形射影: 神経データモデル</h1>
+<p><span class="math display">\[\mathbf{e}_t = W \mathbf{z}_t +
+\boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim
+\mathcal{N}(\mathbf{0}, \Sigma_e)\]</span></p>
+<ul>
+<li>EEG 観測 <span class="math inline">\(\mathbf{e}_t \in
+\mathbb{R}^C\)</span> は潜在状態の線形射影</li>
+<li>時間相関は観測ノイズではなく潜在過程に集約される</li>
+</ul>
+</div>
+<div id="補足行動データモデル" class="slide section level1">
+<h1>補足：行動データモデル</h1>
+<p>潜在過程の要約：</p>
+<p><span class="math display">\[\bar{\mathbf{z}}_n = \sum_{t=1}^{T}
+\alpha_t \mathbf{z}_t\]</span></p>
+<p>カテゴリ判断：</p>
+<p><span class="math display">\[p(y_n \mid
+\bar{\mathbf{z}}_n)=\mathrm{softmax}(U\bar{\mathbf{z}}_n)\]</span></p>
+<p>反応時間：</p>
+<p><span class="math display">\[\log r_n \sim
+\mathcal{N}(\mathbf{a}^\top \bar{\mathbf{z}}_n + b,\
+\sigma^2)\]</span></p>
+<ul>
+<li>カテゴリ判断と反応時間は別個の過程ではなく，共通の潜在過程に基づく行動指標として統一的に記述</li>
+</ul>
+</div>
+<div id="補足変分近似の詳細" class="slide section level1">
+<h1>補足：変分近似の詳細</h1>
+<ul>
+<li>各試行の潜在過程に変分分布 <span
+class="math inline">\(q(\mathbf{z})\)</span>
+を導入し，神経・行動データに同時条件づけた結合事後分布を近似</li>
+<li>初期化関数 <span class="math inline">\(g\)</span>
+に対しては，刺激特徴空間における誘導入力を用いた<strong>疎なガウス過程近似</strong>を採用</li>
+<li>最適化：ELBOに対する確率的勾配上昇法（再パラメータ化勾配，試行単位のミニバッチ）</li>
+<li>時間カーネル・刺激カーネルのハイパーパラメータも同一目的関数から学習</li>
+</ul>
+</div>
+<div id="outline" class="slide section level1">
+<h1>1. Outline</h1>
+<ul>
+<li><p>神経活動と行動とを統一的に説明する計算モデルの構築は認知科学・神経科学における中心課題</p></li>
+<li><p>時間的不確実性はなお表現学習，神経モデリング，行動読み出しの各段階で分断的に扱われることが多い．<!-- * 本研究では，人間の場面分類課題における EEG データを用い，この分断が解釈上の失敗を引き起こすことを論じる．すなわち， --></p></li>
+<li><p>既存モデルは時間的パターンの再現や行動予測は可能である一方，神経データ変動と行動データ変動とを首尾一貫して関連付けることができない．</p></li>
+<li><p>この問題がアルゴリズムではなくモデル構造に起因すると捉える</p></li>
+<li><p>不確実性を単一の潜在過程に集約する確率的連結フレームワークを提案</p></li>
+<li><p>潜在過程には <strong>ガウス過程事前分布</strong>
+を課し，刺激類似性はノンパラメトリックな連結関数を通じて潜在状態の初期化に反映される．</p></li>
+<li><p>神経活動データと行動データとに個別の変分因子を導入せず，結合潜在過程に対する統一事後表現を維持することで，不確実性の分断を推論段階でも回避する．</p></li>
+<li><p>この構造の下では，不確実性の統一により EEG
+時系列変動と行動データとの対応が回復する一方，時間構造を持つが分断されたベースラインではこの対応は得られないと予測される．</p></li>
+<li><p>以上より，神経活動データと行動データにおける時間的不確実性を統一的に扱う試みはモデリングにおける構造的条件であると論じる．</p></li>
+<li><p>実験情報と構造情報が脳機能の生成モデルの構造を規定</p></li>
+<li><p>生成モデルは，反応時間，血中酸素濃度依存反応，脳波活動など，利用可能なすべての顕在変数を共同で説明するために使用</p></li>
+<li><p>モデルをデータに適合させることにより，最も妥当な連結関数が現れるようにする</p></li>
+</ul>
+</div>
+<div
+id="from-distributed-neural-structure-to-unifined-brain-behavior-uncertainty"
+class="slide section level1">
+<h1>2.1 From distributed neural structure to unifined brain-behavior
+uncertainty</h1>
+<div class="figcenter">
+<p><img src="fig2_schematic.png" style="width:77%">
+<!-- <img src="figures/six_categories_Oz_linestyle.png" style="width:49%"> --></p>
+</div>
+<h2 id="ガウス過程回帰">8.
+ガウス過程回帰<!-- ## Gaussian Process Regression. --></h2>
+<h3 id="線形回帰">線形回帰</h3>
+<ul>
+<li>ガウス雑音 <span class="math inline">\(y=f\of{x}+\epsilon\)</span>
+を仮定<!--し，データを最もよく表す関数を見つけることである。-->ここで，<span
+class="math inline">\(\epsilon\sim\mathcal{N}\of{0,\sigma^{2}}\)</span>
+は平均 0 で <span class="math inline">\(\Sigma_{\epsilon}\)</span>
+の正規分布<!--とする。-->
+<!-- * 一般的な線形回帰法では，関数 $f$ を，回帰係数 $\beta$ で重み付けされた，事前に指定された基底 $\mb{X}$ の和としてモデル化する。例えば，$\mb{f}=X\beta$ のようになる。 -->
+<!--Our goal is to ﬁnd a function that best describes the data assuming Gaussian noise, $y=f(x)+\epsilon$, where $\epsilon\sim N(0,\sigma^{2})$ is a normal distribution with mean 0 and $\Sigma_{\epsilon}$. Typical linear regression methods model the function $f$ as a sum of prespeciﬁed bases $\mb{X}$ weighted by regression coefﬁcients $\beta$ e.g., $\mb{f}=X\beta$.  --></li>
+</ul>
+<h3 id="ガウス過程回帰-1">ガウス過程回帰</h3>
+<ul>
+<li><p>関数 <span class="math inline">\(f\)</span>
+を関数の分布からの標本として直接モデル化。</p></li>
+<li><p>関数の分布は，平均 <span class="math inline">\(\mb{m}\)</span>
+と共分散行列 <span class="math inline">\(k\)</span>
+を持つ多変量ガウス分布であると仮定され，これらはいずれも入力ベクトル
+<span class="math inline">\(\mb{x}\)</span>
+の関数として定義<!--される (18,19)--></p></li>
+<li><p>入力ベクトル <span
+class="math inline">\(\mathbf{x}=(x_1,\ldots,x_k)^{\prime}\)</span>
+が与えられると，関数 <span class="math inline">\(\mb{f}\)</span> は
+<span
+class="math inline">\(\mb{f}(\mb{x})\sim\mathcal{GP}\of{\mb{m}\of{\mb{x}},
+k\of{\mb{x},\mb{x}^{\prime}}}\)</span>
+によってガウス過程としてモデル化<!--ここで:-->
+<!-- On the contrary, Gaussian process regression directly models the function $f$ as a sample from a distribution over functions. Specifically, the distribution over functions is assumed to be a multivariate Gaussian distribution with mean $\mb{m}$ and covariance matrix $k$, both defined as a function of input vector $\mb{x}$(18, 19). Given an input vector $\mb{x}=(x_1,\ldots,x_k)^{\prime}$, a function $\mb{f}$ is modeled as a Gaussian process by $\mb{f}(\mb{x})\sim\mathcal{GP}(\mb{m}(\mb{x}), k(\mb{x},\mb{x}^{\prime})$, where  -->
+<span class="math display">\[\tag{1}
+k\of{\mb{x},\mb{x}^{\prime}} =
+\mathbb{E}\Of{\OF{\mb{f}\of{\mb{x}}-\mb{m}\of{\mb{x}}}\OF{\mb{f}\of{\mb{x}^{\prime}}-\mb{m}\of{\mb{x}^{\prime}}}}.
+\]</span> ここで共分散行列 <span
+class="math inline">\(k\of{\mb{x},\mb{x}_0}\)</span>
+はカーネル関数または共分散関数と呼ばれる。<!-- Here the covariance matrix $\kappa(x,x_0)$ is called the kernel or covariance function. --></p></li>
+<li><p>非観察入力 <span class="math inline">\(X^{\star}\)</span>
+についての平均予測値 <span
+class="math inline">\(\of{\widebar{\mb{f}}^{\star}}\)</span>
+は、カーネル <span class="math inline">\(K\)</span>，観測入力 <span
+class="math inline">\(\mb{X}\)</span>，出力 <span
+class="math inline">\(\mb{y}\)</span>
+を用いた同時多変量正規分布事前分布でモデル化:
+<!-- In a Gaussian process with noisy observations assuming Gaussian-distributed error, mean predictions about unobserved input $X^{\star}$, denoted $\bar{\mb{f}^{\star}$, are modeled using a joint multivariate normal distribution prior with the kernel $K$, the observed input $X$, and output $\mb{y}$(18,19): -->
+<span class="math display">\[\tag{2}\left[\begin{array}{c}\mb{y}\\
+\widebar{\mb{f}}^{\star}\end{array}\right]\sim\mathcal{N}\left(\mb{0},\left[
+\begin{array}{cc}
+  K\of{\mb{X},\mb{x}}+\sigma^{2}_{\epsilon}\mb{I} &amp;
+K\of{\mb{X},\mb{X}^{\star}}\\
+  K\of{\mb{X}^{\star},\mb{X}}                &amp;
+K\of{\mb{X}^{\star},\mb{X}^{\star}}
+\end{array}\right]\right).\]</span></p></li>
+<li><p>予測平均 <span
+class="math inline">\(\widebar{\mb{f}}^{\star}\)</span> と予測共分散行列
+<span class="math inline">\(\mb{\Sigma}^{\star}\)</span>
+は解析的に次のように導かれる:<!-- The predictive mean $\bar{\mb{f}}^{\star}$ and predictive covariance matrix $\Sigma^{\star}$ are analytically derived as -->
+<span class="math display">\[\tag{3}
+\widebar{\mb{f}}^{\star}=K\of{\mb{X}^{\star},\mb{X}}\left[K\of{\mb{X},\mb{X}}+\sigma^{2}_{\epsilon}\mb{I}\right]^{-1}\mb{y},
+\]</span> <span class="math display">\[\tag{4}
+\mb{\Sigma}^{\star}=K\of{\mb{X}^{\star},\mb{X}^{\star}}-K\of{\mb{X}^{\star},\mb{X}}\left[K\of{\mb{X},\mb{X}}+\sigma^{2}_{\epsilon}\mb{I}\right]^{-1}K\of{\mb{X},\mb{X}^{\star}}.
+\]</span> ここで，<span
+class="math inline">\(K\of{\mb{M},\mb{N}}=[k(m_i,n_j)]_{ij}\)</span>
+は，行列 <span class="math inline">\(\mb{M}\)</span> の <span
+class="math inline">\(i\)</span> 行目 (<span
+class="math inline">\(\mb{m}_i\)</span>) と行列 <span
+class="math inline">\(\mb{N}\)</span> の <span
+class="math inline">\(j\)</span> 行目(<span
+class="math inline">\(\mb{n}_j\)</span> と表記)
+によって要素が決定されるカーネル。
+<!--この事実は，カーネルの適切な選択がモデルの性能にとって重要であることを示唆している。-->
+<!-- where $K(M,N )=[k(m_i,n_j)]_{ij}$ is the kernel whose elements are determined by the ith row of matrix $M$ (denoted $m_i$) and the $j$-th row of matrix $N$ (denoted $n_j$). This fact suggests that appropriate choice of kernels is important for the performance of the model. -->
+<!-- よく使われるカーネルには，Matern クラス，半径基底関数 (RBF)，有理 2 次 (RQ) カーネルがある。各カーネルは，その関数形に基づいて異なるタイプの関数を生成する。例えば，Matern 1/2 カーネルは微分不可能な関数を生成し，RBF カーネルは無限回微分可能で滑らかな関数を生成する。カーネルのハイパーパラメータ(一般的に「分散」と呼ばれるスケーリング係数を含む)は，入力点間の共分散を評価する特性にも影響する。特に，上で紹介したカーネルはすべて，2 点間の距離をスケーリングする「長さスケール」と呼ばれるハイパーパラメータを持っている。このハイパーパラメータは，後述するデータ生成における各潜在次元の影響力または「関連性」を決定する上で重要な役割を果たす。 -->
+<!-- Some popular kernels are Matern class, radial basis function (RBF), and rational quadratic (RQ) kernels. Each kernel generates different types of functions based on their functional form. For example, Matern 1/2 kernels generate nondifferentiable functions, whereas RBF kernels generate inﬁnitely differentiable, smooth functions. Hyperparameters (which typically include a scaling factor often called “variance”) of the kernel also affect the characteristic evaluating covariance across input points.† In particular, all of the kernels introduced above have a hyperparameter called “length scale” that scales the distance between two points. This hyperparameter plays an important role in determining the inﬂuence or “relevance” of each latent dimension in generating data, which is discussed later.  --></p></li>
+</ul>
+</div>
+<div id="eeg-からの潜在表現と-gp-モデルによる反応時間予測"
+class="slide section level1">
+<h1>13. EEG からの潜在表現と GP モデルによる反応時間予測</h1>
+<!-- ### 1. 研究の位置づけと動機 -->
+<!-- * Karapetian+(2023) のシーン分類課題データを用いて、EEG から得られる潜在表現が反応時間（RT）を予測できるかを検証することを目的とした。
+* 先行して構築した Kalman filter/線形状態空間モデル（LDS）を Baseline 
+* 柔軟な非線形モデル（Gaussian Process Dynamical Model, GPDM）への拡張
+* 単純なガウス過程回帰（GPR）との比較、
+* 最終的な RT 予測 -->
+<h3 id="データソース">データソース</h3>
+<ul>
+<li>Karapetian+(2023, <em>Journal of Cognitive Neuroscience</em>, 35:11,
+DOI: 10.1162/jocn_a_02043) の公開データセットを使用。</li>
+<li>EEG データは被験者ごとに
+<code>EEG/Preprocessed/subXX/timelock_categorization.mat</code>（分類課題）・<code>timelock_fixation.mat</code>（注意逸らし課題）として、行動データは<code>preprocessed_behavioural_data</code>として提供されている。</li>
+</ul>
+<h3 id="被験者選定">被験者選定</h3>
+<p>全 31 名中 29 名を採用。除外理由は以下の通り：</p>
+<ul>
+<li><strong>被験者10</strong>：シーン 47 において正答試行が 3
+件のみという異常値を示したため除外</li>
+<li><strong>被験者27</strong>：データセット中に存在しないため除外（欠番）</li>
+</ul>
+<h3
+id="eeg-行動データの対応関係の確立">EEG-行動データの対応関係の確立</h3>
+<!-- * 試行の正答フィルタリング -->
+<ul>
+<li><code>behav.RT &gt; 0</code> かつ
+<code>behav.points == 1</code>（正答）を満たす試行のみを、<code>keep</code>
+ブールマスクとして抽出。</li>
+<li>このマスクは、EEG側（<code>eeg.trialinfo</code>との対応）・行動側（<code>behav.triggers</code>）の双方に、ブールインデックスとして適用され、<strong>元の試行の時系列順序を保持</strong>。</li>
+</ul>
+<h3 id="チャンネル集合の解決">チャンネル集合の解決</h3>
+<ul>
+<li>候補電極リスト（正中線 6
+電極、または被験者の全電極リスト）から、<strong>全被験者に共通する電極</strong>
+の積集合。</li>
+<li>一部の被験者で欠測している電極（例：P7 は被験者 15 で欠測、Fp2
+は被験者 12・24 で欠測、AF7 は被験者 14
+で欠測など）は、共通集合から除外した。全頭電極を候補とした場合、最終的な共通電極数は<strong>53</strong>となった。</li>
+</ul>
+<!-- **新たな発見**：当初、電極集合はタスク間（分類課題 vs 注意逸らし課題）で被験者ごとに一致すると想定されていたが（先行するコード内の 1 名分の目視確認に基づく仮定）、全被験者について機械的に検証したところ、**この仮定は成り立たなかった**（被験者 14 はタスク 1 で AF7 欠測・F1 あり、タスク 23 はタスク 2 で F1 欠測という食い違いを確認）。 -->
+<h3 id="多変量ノイズ正規化mvnn">多変量ノイズ正規化（MVNN）</h3>
+<ul>
+<li>各被験者・各条件（シーン）ごとに、Ledoit-Wolf
+縮小推定による共分散行列を用いた多変量ノイズ正規化（<code>multivariate_noise_normalization</code>）を適用
+<!--した。試行群を`triggers`（シーン番号ラベル）でグループ化する際も、上記のブールマスキングによる順序保持の性質を利用している。--></li>
+</ul>
+<h3 id="試行数の統一">試行数の統一</h3>
+<p>条件（シーン）あたりの最小試行数閾値を 20
+と設定し、被験者間で共有可能な試行数（各被験者の有効条件にわたる最小値のさらに全被験者間での最小値）を求めた結果、<strong>共有試行数は
+20</strong>。この閾値を満たさない(被験者,シーン)の組は除外セルとして記録した（例：被験者
+15 のシーン 47 は 3 試行のみ、被験者 25
+のシーン38は18試行のみで、いずれも除外）。</p>
+<h3 id="次元配列の構築">5 次元配列の構築</h3>
+<p>上記を統合し、<code>(電極数 6 or 53, 60 シーン, 29 被験者, 20 試行, 200 時点)</code>
+の 5 次元配列を構築<!--（`build_multichannel_scene_trial_array`）。--> *
+200 時点は、刺激提示前 200 ms から提示後 800 ms までを 5 ms
+刻みでサンプリング<!--したものに対応する。--></p>
+</div>
+<div id="gpdmgaussian-process-dynamical-model"
+class="slide section level1">
+<h1>GPDM（Gaussian Process Dynamical Model）</h1>
+<ul>
+<li><p>時間的滑らかさの価値<!--（肯定的結果）--></p></li>
+<li><p>写像 GP（静的
+GPLVMとして事前学習、固定）に、潜在状態への時間的滑らかさの事前分布（Matern
+カーネル）を課し、単一試行の一定間隔 held-out
+時点の再構成精度を検証。</p></li>
+<li><p><span
+class="math inline">\(\text{lengthscale}\approx5\)</span>サンプル（約25
+ms相当）付近で、held-out 再構成誤差を独立埋め込みと比べて最大約 32 %
+改善することを、50 試行にわたる符号順位検定（<span
+class="math inline">\(p&lt;0.001\)</span>、50/50試行が同一方向）で確認。</p></li>
+</ul>
+</div>
+<div id="自己回帰的潜在力学系" class="slide section level1">
+<h1>自己回帰的潜在力学系<!--（否定的結果）--></h1>
+<ul>
+<li><p>写像 GP・潜在力学系 GP（<span class="math inline">\(z_{t-1}\to
+z_t\)</span>、Wang+(2005) に忠実な定式化）を同時学習する完全な GPDM
+を実装。</p></li>
+<li><p>実データでは当初、訓練データに対してすら「1つ前の値をそのまま用いる」予測（persistenceベースライン）を下回った。
+<!--う、明確な失敗を示した。カーネル超パラメータの初期化、潜在状態の初期化（第1段階の滑らかな埋め込みを流用）、最適化のイテレーション数増加といった一連の対処により、訓練データ上では persistence ベースラインをわずかに上回る結果を得た。--></p></li>
+<li><p>held-out
+試行に対する厳密な評価（埋め込み方法を訓練時の生成過程と整合させ、試行単位のブートストラップで検定）の結果、力学
+GP と persistence ベースラインの差の 95 %信頼区間は <span
+class="math inline">\([-0.000051,\ 0.000031]\)</span>
+となり、<strong>ゼロを完全に含んだ</strong>。</p></li>
+<li><p>すなわち、複数の実装上の問題を個別に特定・修正した上でなお、GPDM
+の自己回帰的潜在ダイナミクスは統計的に有意な予測力を示さなかった。</p></li>
+</ul>
+</div>
+<div id="kalman-filterlds-と-ガウス過程回帰gprの比較"
+class="slide section level1">
+<h1>Kalman filter/LDS と ガウス過程回帰（GPR）の比較</h1>
+<ul>
+<li><p>単電極 GPR との比較（非対称な比較と判明）</p></li>
+<li><p>各電極を独立に時間方向のGP回帰でモデル化する「素朴なGPR」を実装し、Kalman
+filterのheld-out再構成と比較した。全 53 電極で GPR が Kalman filter を
+1〜3 桁上回った。</p></li>
+<li><p>この差は以下の非対称性に起因すると判断した：</p>
+<ul>
+<li>GPR は評価対象の 1
+試行のみを用いてその場でカーネル超パラメータを最適化するのに対し、</li>
+<li>Kalman filter の <span class="math inline">\((A,C,Q,R)\)</span>
+は多数の試行（240 試行）で事前学習され固定されている。</li>
+</ul></li>
+</ul>
+</div>
+<div id="結論" class="slide section level1">
+<h1>結論</h1>
+<!--：差は解消されなかった）-->
+<!-- 以下2段階の是正を行った。 -->
+<ol style="list-style-type: decimal">
+<li><strong>多出力 GP（ICM 構成、rank <span
+class="math inline">\(r=3,5,10\)</span>）による電極間相関の導入</strong>：単電極
+GPR
+とほぼ同じ結果となり、電極間の共有構造は差の主因ではないと判明した。</li>
+<li><strong>複数の訓練試行からカーネル超パラメータを学習・固定</strong>：Kalman
+filter
+と同じ「事前学習・固定」条件を揃えたが、差はほとんど縮まらなかった（多出力
+GPR: MSE <span class="math inline">\(\approx0.003\)</span>、Kalman
+filter: MSE <span class="math inline">\(\approx0.49\)</span>）。</li>
+</ol>
+<ul>
+<li>最終的に、潜在次元 <span class="math inline">\(D\)</span> を <span
+class="math inline">\(3\to30\)</span> まで増加させたところ、Kalman
+filter の MSEは <span class="math inline">\(0.4843\to0.1555\)</span>
+と単調に改善した。</li>
+<li>これは、<strong>低次元・線形力学という制約そのものが、GPR
+との差の主因である</strong>ことを示唆。</li>
+<li>この結果は GPDM 第 2 段階の否定的結果（単一試行 EEG
+には強い自己回帰的力学構造が乏しい）とも整合する。
+<!-- この時点で、Kalman filterの精度向上追求はあなたの判断により打ち切った。 --></li>
+</ul>
+<!-- # 反応時間（RT）予測 -->
+<!-- ### データ基盤の整備
+
+`build_multichannel_scene_trial_array_with_rt`により、EEG試行とRTの対応関係を、被験者ごとの整合性検証（`eeg.trialinfo`と`behav.triggers`の一致確認、29/29名で成功）を経て確立した。正中線6電極・全頭53電極それぞれについて、$(60シーン, 29被験者, 20試行, 200時点)$規模のデータセットを構築した。
+
+### 4.2 特徴ブロックの構築
+
+3種類の特徴ブロックを用意した。
+
+- **Kalman filter特徴**：被験者ごとの$(A,C,Q,R,\mu_0,V_0)$を平坦化した54次元ベクトル
+- **GPR特徴**：`fit_multitask_gpr_hyperparams`により、複数試行から学習した多出力GPのカーネル超パラメータ（lengthscale, outputscale, 電極間相関の低ランク因子, 電極ごとのノイズ）を33次元に連結
+- **CNN特徴**：ResNet18のpenultimate層（512次元）、60枚の刺激画像から抽出（ユーザーのローカル環境で実行、確認済み）
+
+解析単位は当初の「試行」から、擬似反復（pseudo-replication）を避けるため「$(被験者,シーン)$セル」（1738セル）に変更し、目的変数は$\log(\text{RT})$のセル内平均・標準偏差とした。
+
+### 4.3 方法論上の重大な発見：被験者の指紋による漏洩
+
+シーン単位のleave-one-out交差検証（PCA縮約＋線形回帰）を実装する過程で、**被験者ごとに一定の特徴ベクトルは、その内容が完全に無関係であっても、「被験者の指紋」として機能し、見かけ上の予測力を持つ**ことを発見した。同一被験者の他シーンが常に訓練データに残るため、無関係なランダムベクトルでさえ、そのベクトルを手がかりに被験者の平均的なRT水準を推定できてしまう。合成データでの検証テストが偶然にもこの問題を検出し、対処（ランダムベクトルによる基準線の導入）に繋がった。
+
+さらに、PCA（教師なし縮約）をPLS回帰（教師あり縮約）に切り替えたところ、本物の特徴・基準線の両方の予測力が上昇し、**基準線の方がより大きく上昇する**という結果になった。PLSは「本物の信号を掘り起こす力」と「被験者の指紋を悪用する力」を同時に強化するため、シーン単位の検証はこの時点で判定不能になった。
+
+### 4.4 Leave-One-Subject-Out（LOSO）による、汚染のない最終評価
+
+被験者を丸ごとheld-outするLOSO評価に切り替えることで、指紋による漏洩を原理的に排除した。結果は以下の通り。
+
+| 特徴ブロック | 検証方法 | $\log(\text{RT})$平均 | $\log(\text{RT})$標準偏差 |
+|---|---|---|---|
+| Kalman filter | LOSO・PLS | $r=0.040$（基準線内） | $r=0.016$（基準線内） |
+| GPR | LOSO・PLS | $r=-0.132$（基準線内） | $r=-0.024$（基準線内） |
+| **CNN画像特徴** | シーン単位・PLS | **$r=0.163$（基準線を約3.8SD上回る）** | $r=0.037$（境界線上、約2.2SD） |
+
+Kalman filter・GPRいずれの特徴も、被験者間で汎化するRT予測力を示さなかった。唯一、CNN画像特徴による平均RTの予測のみが、統計的に基準線を上回る結果を示した。 -->
+</div>
+<div id="総括" class="slide section level1">
+<h1>総括</h1>
+<p>一連の検証を通じて確立した結論は以下の通り</p>
+<ol style="list-style-type: decimal">
+<li><strong>単一試行レベルのEEGには、GPDMが仮定するような強い自己回帰的潜在ダイナミクスは見出せなかった</strong>（統計的に頑健に確認）。</li>
+<li><strong>Kalman
+filterとGPRの性能差は、電極間の共有構造や事前学習・固定という条件の違いではなく、より根本的にはKalman
+filterの低次元・線形力学という制約に起因する</strong>。</li>
+<li><strong>被験者レベルに要約したEEG由来の特徴（Kalman
+filterパラメータ、GPRカーネル超パラメータ）は、いずれも被験者間で汎化するRT予測力を持たない</strong>（LOSOによる汚染のない検証で確認）。</li>
+<li><strong>シーン画像の視覚的内容（CNN特徴）は、平均RTに対して小さいが統計的に確実な予測力を持つ</strong>——これが本研究全体を通じて得られた、数少ない頑健な陽性結果である。</li>
+</ol>
+<!-- # 6. 方法論上の副産物（今後の研究に有用な知見） -->
+<ul>
+<li>Kalman filterの <code>kalman_filter</code>
+関数に欠測データ対応を追加し、GPR との直接比較を可能にした</li>
+<li>被験者ごとに一定の特徴ベクトルを用いた交差検証において、シーン単位（あるいはより一般に、被験者を跨いだ分割）の
+leave-one-out
+は、被験者の指紋による漏洩を生みうるという方法論上の落とし穴を、実データと合成データ両方で明確に文書化した</li>
+<li>PCA（教師なし）とPLS（教師あり）の縮約特性の違いが、この種の小標本・高次元設定において結果を大きく左右することを確認した</li>
+</ul>
+</div>
+<div id="今後の方向性提案判断待ち" class="slide section level1">
+<h1>今後の方向性（提案、判断待ち）</h1>
+<ul>
+<li>シーンレベルの潜在表現（静的GPLVMのカテゴリ別要約等）とCNN特徴を組み合わせた、シーン単位での予測（被験者の指紋問題が原理的に生じない設計）
+<!-- - 被験者数を増やす、あるいはより大規模な公開EEGデータセットでの再検証 --></li>
+<li>本報告の否定的結果（GPDM の自己回帰構造、EEG
+由来の被験者レベル特徴の RT
+予測力）自体を、学術的な知見として報告することの検討</li>
+</ul>
+</div>
+<div class="slide section level1">
+
+<h2 id="a.-原論文データの加工前処理パイプライン">A.
+原論文データの加工・前処理パイプライン</h2>
+<p>前回の報告書に、モデリングの土台となったデータ加工過程を補足する。</p>
+<h4 id="a.1-データソース">A.1 データソース</h4>
+<p>Karapetian et al. (2023, <em>Journal of Cognitive Neuroscience</em>,
+35:11, DOI:
+10.1162/jocn_a_02043)の公開データセットを使用した。EEGデータは被験者ごとに<code>EEG/Preprocessed/subXX/timelock_categorization.mat</code>（分類課題）・<code>timelock_fixation.mat</code>（注意逸らし課題）として、行動データは<code>preprocessed_behavioural_data</code>として提供されている。</p>
+<h4 id="a.2-被験者選定">A.2 被験者選定</h4>
+<p>全31名中29名を採用した。除外理由は以下の通り： -
+<strong>被験者10</strong>：シーン47において正答試行が3件のみという異常値を示したため除外
+-
+<strong>被験者27</strong>：データセット中に存在しないため除外（欠番）</p>
+<h4 id="a.3-eeg-行動データの対応関係">A.3 EEG-行動データの対応関係</h4>
+<h5 id="a.3.1-試行の正答フィルタリング">A.3.1
+試行の正答フィルタリング</h5>
+<p><code>behav.RT &gt; 0</code>かつ<code>behav.points == 1</code>（正答）を満たす試行のみを、<code>keep</code>ブールマスクとして抽出した。このマスクは、EEG側（<code>eeg.trialinfo</code>との対応）・行動側（<code>behav.triggers</code>）の双方に、ブールインデックスとして適用され、<strong>元の試行の時系列順序を保持する</strong>。</p>
+<h5 id="a.3.2-チャンネル集合の解決">A.3.2 チャンネル集合の解決</h5>
+<p>候補電極リスト（正中線6電極、または被験者の全電極リスト）から、<strong>全被験者に共通する電極</strong>
+の積集合を求めた。一部の被験者で欠測している電極（例：P7 は被験者 15
+で欠測、Fp2 は被験者 12・24 で欠測、AF7 は被験者 14
+で欠測など）は、共通集合から除外した。全頭電極を候補とした場合、最終的な共通電極数は
+<strong>53</strong> となった。</p>
+<!-- **新たな発見**：当初、電極集合はタスク間（分類課題 vs 注意逸らし課題）で被験者ごとに一致すると想定されていたが（先行するコード内の 1 名分の目視確認に基づく仮定）、全被験者について機械的に検証したところ、**この仮定は成り立たなかった**（被験者 14 はタスク 1 で AF7 欠測・F1 あり、タスク 23 はタスク 2 で F1 欠測という食い違いを確認）。 -->
+<h4 id="a.3.3-多変量ノイズ正規化mvnn">A.3.3
+多変量ノイズ正規化（MVNN）</h4>
+<p>各被験者・各条件（シーン）ごとに、Ledoit-Wolf縮小推定による共分散行列を用いた多変量ノイズ正規化（<code>multivariate_noise_normalization</code>）を適用した。試行群を<code>triggers</code>（シーン番号ラベル）でグループ化する際も、上記のブールマスキングによる順序保持の性質を利用している。</p>
+<h4 id="a.3.4-試行数の統一">A.3.4 試行数の統一</h4>
+<p>条件（シーン）あたりの最小試行数閾値を20と設定し、被験者間で共有可能な試行数（各被験者の有効条件にわたる最小値のさらに全被験者間での最小値）を求めた結果、<strong>共有試行数は
+20</strong>となった。この閾値を満たさない(被験者,シーン)の組は除外セルとして記録した（例：被験者
+15 のシーン 47 は 3試行のみ、被験者 25 のシーン 38 は 18
+試行のみで、いずれも除外）。</p>
+<h4 id="a.3.5-5-次元配列の構築">A.3.5 5 次元配列の構築</h4>
+<p>上記を統合し、<code>(電極数, 60シーン, 29 被験者, 20 試行, 200 時点)</code>の
+5
+次元配列を構築した（<code>build_multichannel_scene_trial_array</code>）。200
+時点は、刺激提示前 200 msから提示後800 msまでを 5
+ms刻みでサンプリングしたものに対応。</p>
+<h3 id="b.-試行単位-rt-との正確な対応付け">B. 試行単位 RT
+との正確な対応付け</h3>
+<!-- #### B.1 発覚した問題
+
+当初の5次元配列構築処理では、各(被験者,シーン)セルにつき、利用可能な試行群からランダムに20試行を無作為抽出していたが、**どの生試行が選ばれたかという情報を保持していなかった**。そのため、EEGデータの試行インデックスと、対応する生の単一試行RTとを、正しく紐づける手段がなかった。この制約下では、RTはシーンごとの平均値としてしか利用できず、試行単位の予測検証（本研究の核心的な目的の一つ）ができなかった。 -->
+<h3 id="b.1-整合性検証を伴う同時サブサンプリング">B.1
+整合性検証を伴う同時サブサンプリング</h3>
+<p>EEG 側の trigger s（<code>eeg.trialinfo</code>由来）と、RT 側の
+triggers（<code>preprocessed_behavioural_data</code>の<code>behav.triggers</code>、別ファイル由来）が、被験者ごとに完全に一致するかを
+<code>np.array_equal</code>
+で検証した上で、一致した被験者についてのみ、<strong>EEGデータと RT
+データに全く同じ乱数選択（試行の無作為抽出インデックス）を適用する</strong>ことで、対応関係を構成的に保証した（<code>build_multichannel_scene_trial_array_with_rt</code>）。</p>
+<p>不一致が検出された被験者は、その被験者全体を NaN
+としてスキップし、処理を継続する設計とした（黙って処理を続けない）。合成データにおいて、意図的に不一致を仕込んだ被験者が正しく検出・スキップされること、および一致した被験者では試行識別子と
+RT が完全に対応することを検証。</p>
+<p><strong>実データでの結果</strong>：29/29
+名全員が整合性検証を通過した。これは、事前に 1 名（被験者
+5）のみで確認されていた対応関係が、全被験者に一般化されることを示す、当初は保証されていなかった事実である。</p>
+<h2 id="d.-シーンのカテゴリ構造">D. シーンのカテゴリ構造</h2>
+<p>刺激シーンは、論文の設計に基づき以下のように分類される：</p>
+<ul>
+<li><strong>2カテゴリ分類</strong>：Natural（自然物、シーン31〜60）/
+Man-made（人工物、シーン1〜30）</li>
+<li><strong>6下位カテゴリ分類</strong>：Apartment
+building（1-10）、Bedroom（11-20）、Highway（21-30）、Beach（31-40）、Canyon（41-50）、Forest（51-60）——論文Methods記載の順序を、実際の刺激画像で境界を目視確認した上で確定</li>
+</ul>
+<h2 id="e.-刺激画像と-cnn-特徴抽出">E. 刺激画像と CNN 特徴抽出</h2>
+<p>刺激画像は<code>Stimuli</code>ディレクトリに<code>1.jpg</code>から<code>60.jpg</code>として格納されており（シーン番号と1対1対応）、<code>999.png</code>（注意逸らし課題用、眼球運動対策の刺激で本解析には無関係）が別途存在する。</p>
+<!-- **発見した落とし穴**：ディレクトリ一覧を文字列としてソートすると、`1.jpg, 10.jpg, 11.jpg, ..., 2.jpg, 20.jpg, ...`という辞書順になり、シーン番号の数値順（1, 2, 3, ...）と一致しない。これによりシーン番号とCNN特徴の対応がずれる危険があったため、ディレクトリ一覧に依存せず、シーン番号から直接ファイル名を組み立てる方式で実装した。 -->
+<p>ResNet18（ImageNet事前学習済み）のpenultimate層（512次元）を各シーン画像から抽出した（ユーザーのローカル環境で実行、<code>(60, 512)</code>の特徴行列を確認済み）。</p>
+</div>
+</body>
+</html>
