@@ -22,9 +22,9 @@ $$
 
 ##### Colab 実習ファイル
 
-* [20261215NOD_EEG_demo.ipynb <img src="/assets/colab_icon.svg">](https://colab.research.google.com/github/komazawa-deep-learning/komazawa-deep-learning.github.io/blob/master/2026notebooks/20261215NOD_EEG_demo.ipynb){:target="_blank"}
-* [2024_1213royabel_BU_TD_multi_mnist.ipynb <img src="/assets/colab_icon.svg">](https://colab.research.google.com/github/komazawa-deep-learning/komazawa-deep-learning.github.io/blob/master/2024notebooks/2024_1213royabel_BU_TD_multi_mnist.ipynb)
-* [2024_1220Karapetian_demo.ipynb <img src="/assets/colab_icon.svg">](https://colab.research.google.com/github/komazawa-deep-learning/komazawa-deep-learning.github.io/blob/master/2024notebooks/2024_1220Karapetian_demo.ipynb)
+* [EEG and Behavior <img src="/assets/colab_icon.svg">](https://colab.research.google.com/github/komazawa-deep-learning/komazawa-deep-learning.github.io/blob/master/2026notebooks/20261215NOD_EEG_demo.ipynb){:target="_blank"}
+* [Able & Ullman (2024) Biologically-Motivated Learning Model for Instructed Visual Processing, demo <img src="/assets/colab_icon.svg">](https://colab.research.google.com/github/komazawa-deep-learning/komazawa-deep-learning.github.io/blob/master/2024notebooks/2024_1213royabel_BU_TD_multi_mnist.ipynb){:target="_blank"}
+* [Karapetian et. al. (2023) _Empirically Identifying and Computationally Modeling the Brain–Behavior Relationship for Human Scene Categorization demo <img src="/assets/colab_icon.svg">](https://colab.research.google.com/github/komazawa-deep-learning/komazawa-deep-learning.github.io/blob/master/2024notebooks/2024_1220Karapetian_demo.ipynb){:target="_blank"}
 * [カルマンフィルタ実習 <img src="/assets/colab_icon.svg">](https://colab.research.google.com/github/komazawa-deep-learning/komazawa-deep-learning.github.io/blob/master/2025notebooks/2025_1003kalman_filter_olivetti_face.ipynb){:target="_blank"}
 
 
@@ -32,14 +32,9 @@ $$
 
 ## 参考資料
 
-* [7–1 リカレントニューラルネットワーク](/2022/6657.pdf){:target="_blank"}
-* [7–1 リカレントネットワークによる文法学習](/2022/6685.pdf){:target="_blank"}
-
-* [Bahdanau and Loung attentions <img src="/assets/colab_icon.svg">](https://colab.research.google.com/github/komazawa-deep-learning/komazawa-deep-learning.github.io/blob/master/2021notebooks/2021_1022Two_attentions_additive_and_multiplicative_Seq2seq.ipynb)
-
 * [系列探索と逆行流: 視覚野における双方向情報フローの計算モデル](/2023cogpsy/2021Ullman_bu_td_ja.pdf){:target="_blank"}
 * [ボトムアップ・トップダウンの反復処理による画像解釈](/2023cogpsy/1995Ullman_bidirectional_cortex_ja.pdf){:target="_blank"}
-* [神経活動と行動指標の不確実性を統一して扱う結合潜在過程モデル](/2026cogpsy/2026jcss_slides.html){:taret="_blank"}
+* [神経活動と行動指標の不確実性を統一して扱う結合潜在過程モデル](/2026cogpsy/2026jcss_slides.html){:target="_blank"}
 
 # Gwilliams & King (2020) リカレント処理が階層的決定のカスケードを支援
 
